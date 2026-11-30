@@ -1,0 +1,78 @@
+@import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+
+/* Design tokens. Change the brand here; see DESIGN.md for how they are used. */
+@theme {
+  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #081c1f;
+  --color-deep: #0d3437;
+  --color-teal: #0f766e;
+  --color-mist: #e9f0ef;
+  --color-paper: #f8faf9;
+  --color-line: #cfdcda;
+  --color-muted: #4d6668;
+  /* Lit windows at dusk. Used sparingly: actions and the active state. */
+  --color-lamp: #f4b860;
+  --color-danger: #a62b1f;
+}
+
+@layer base {
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-lamp);
+    outline-offset: 2px;
+  }
+}
+
+/* Expanded cut of the same family for architectural headlines. */
+@utility display {
+  font-stretch: 122%;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.02;
+}
+
+@utility shell {
+  @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
+}
+
+@utility btn {
+  @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-sm px-5 py-3 text-sm font-semibold transition-colors disabled:cursor-wait disabled:opacity-60;
+}
+@utility btn-primary {
+  @apply bg-lamp text-ink hover:bg-[#ffcb7d];
+}
+@utility btn-dark {
+  @apply bg-deep text-white hover:bg-ink;
+}
+@utility btn-quiet {
+  @apply border-line text-ink hover:bg-mist border bg-white;
+}
+
+@utility field {
+  @apply border-line text-ink aria-invalid:border-danger mt-1 block w-full rounded-sm border bg-white px-3 py-2.5 text-sm;
+}
+
+@utility panel {
+  @apply border-line rounded-sm border bg-white p-5 sm:p-6;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+}

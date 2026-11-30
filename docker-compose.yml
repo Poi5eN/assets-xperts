@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      # Local development only.
+      POSTGRES_USER: ax
+      POSTGRES_PASSWORD: ax
+      POSTGRES_DB: assets_xperts
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./scripts/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ax -d assets_xperts"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  db-data:

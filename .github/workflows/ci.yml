@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: ax
+          POSTGRES_PASSWORD: ax
+          POSTGRES_DB: assets_xperts_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ax" --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run test:integration
+        env:
+          TEST_DATABASE_URL: postgres://ax:ax@127.0.0.1:5432/assets_xperts_test
+      - run: npm run build

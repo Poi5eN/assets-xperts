@@ -1,0 +1,13 @@
+.next
+node_modules
+drizzle
+storage
+package-lock.json
+next-env.d.ts
+.agents
+.claude/skills
+skills-lock.json
+drizzle/meta
+.claude/agents
+.codex
+ADOPT_IN_EXISTING_REPO.md

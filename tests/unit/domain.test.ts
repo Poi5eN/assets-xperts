@@ -1,0 +1,133 @@
+import { describe, expect, it } from "vitest";
+
+import { agreementInput } from "@/modules/agreements/validation";
+import { hashPassword, verifyPassword } from "@/modules/auth/password";
+import { can } from "@/modules/auth/policy";
+import { enquiryInput } from "@/modules/enquiries/validation";
+import { missingForPublish, nextStatuses, type ReadinessInput } from "@/modules/listings/domain";
+import { offeringInput, parseAttributes, sectionFilters } from "@/modules/listings/validation";
+import { formatInr, formatPrice, slugify, todayIso } from "@/modules/shared/format";
+
+const ready: ReadinessInput = {
+  summary: "Office floor near the metro",
+  photoCount: 2,
+  hasCover: true,
+  openOfferings: 1,
+  publicDeliveries: 0,
+  agreement: "valid",
+};
+const missing = (change: Partial<ReadinessInput>) =>
+  missingForPublish({ ...ready, ...change }).map((item) => item.key);
+
+describe("publish rules", () => {
+  it("passes a complete listing", () => expect(missing({})).toEqual([]));
+
+  it("needs a summary, a cover photo, something to show and a recorded basis", () => {
+    expect(
+      missing({ summary: "  ", hasCover: false, openOfferings: 0, agreement: "missing" }),
+    ).toEqual(["summary", "photos", "offer", "basis"]);
+  });
+
+  it("blocks offerings on an expired MOU but allows a delivered showcase", () => {
+    expect(missing({ agreement: "expired" })).toEqual(["basis"]);
+    expect(missing({ agreement: "expired", openOfferings: 0, publicDeliveries: 1 })).toEqual([]);
+  });
+
+  it("never lets a status edit close an offering", () => {
+    expect(nextStatuses("available")).not.toContain("closed");
+    expect(nextStatuses("under_offer")).not.toContain("closed");
+    expect(nextStatuses("closed")).toEqual([]);
+  });
+});
+
+describe("validation", () => {
+  const offering = { kind: "lease", unitLabel: "4th floor", areaSqft: "7600" };
+
+  it("accepts an offering without a price", () => {
+    expect(offeringInput.parse(offering)).toMatchObject({
+      priceAmount: null,
+      priceVisible: false,
+    });
+  });
+
+  it("rejects a sale basis on a lease, and showing a missing price", () => {
+    expect(
+      offeringInput.safeParse({ ...offering, priceAmount: "100", priceBasis: "total" }).success,
+    ).toBe(false);
+    expect(offeringInput.safeParse({ ...offering, priceVisible: "on" }).success).toBe(false);
+  });
+
+  it("requires consent and one way to reply to an enquiry", () => {
+    const base = { name: "A", audience: "broker", consent: "on" };
+    expect(enquiryInput.safeParse({ ...base, phone: "+91 98765 43210" }).success).toBe(true);
+    expect(enquiryInput.safeParse(base).success).toBe(false);
+    expect(
+      enquiryInput.safeParse({ ...base, phone: "98765 43210", consent: undefined }).success,
+    ).toBe(false);
+    expect(enquiryInput.safeParse({ ...base, phone: "call me" }).success).toBe(false);
+  });
+
+  it("requires owner and signing date for an MOU", () => {
+    expect(agreementInput.safeParse({ basis: "mou" }).success).toBe(false);
+    expect(agreementInput.safeParse({ basis: "owned" }).success).toBe(true);
+  });
+
+  it("ignores hostile query strings", () => {
+    expect(
+      sectionFilters.parse({ city: "'; drop table", minArea: "-4", page: "abc", type: ["a", "b"] }),
+    ).toEqual({ type: "a" });
+  });
+
+  it("types attributes from their definitions and keeps retired values", () => {
+    const form = new FormData();
+    form.set("attr.parking", "12");
+    form.set("attr.backup", "false");
+    form.set("attr.unknown", "x");
+    const result = parseAttributes(
+      [
+        { key: "parking", label: "Parking", dataType: "number", unit: null },
+        { key: "backup", label: "Backup", dataType: "boolean", unit: null },
+      ],
+      form,
+      { retired: "kept" },
+    );
+    expect(result).toEqual({ values: { retired: "kept", parking: 12, backup: false }, errors: {} });
+  });
+});
+
+describe("formatting", () => {
+  it("uses lakh and crore", () => {
+    expect(formatInr(42_00_00_000)).toBe("₹42 Cr");
+    expect(formatInr(2_50_000)).toBe("₹2.5 L");
+    expect(formatPrice(95, "per_sqft_month")).toBe("₹95 per sq ft a month");
+    expect(formatPrice(null, null)).toBe("Price on request");
+  });
+
+  it("makes URL-safe slugs", () =>
+    expect(slugify("  Café Tower, Phase 2! ")).toBe("cafe-tower-phase-2"));
+
+  it("dates in India time", () => {
+    expect(todayIso(new Date("2026-11-26T20:00:00Z"))).toBe("2026-11-27");
+  });
+});
+
+describe("security primitives", () => {
+  it("hashes passwords with a unique salt", async () => {
+    const [a, b] = await Promise.all([
+      hashPassword("correct horse"),
+      hashPassword("correct horse"),
+    ]);
+    expect(a).not.toBe(b);
+    await expect(verifyPassword("correct horse", a)).resolves.toBe(true);
+    await expect(verifyPassword("wrong horse", a)).resolves.toBe(false);
+    await expect(verifyPassword("x", "garbage")).resolves.toBe(false);
+  });
+
+  it("keeps owner terms, users and deletion admin-only", () => {
+    const editor = { role: "editor" as const };
+    for (const permission of ["agreement:manage", "user:manage", "listing:delete"] as const) {
+      expect(can(editor, permission)).toBe(false);
+    }
+    expect(can(editor, "listing:publish")).toBe(true);
+  });
+});

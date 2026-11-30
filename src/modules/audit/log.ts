@@ -1,0 +1,17 @@
+import "server-only";
+
+import type { Executor } from "@/db/client";
+import { auditLog } from "@/db/schema";
+
+export async function recordAudit(
+  db: Executor,
+  entry: {
+    actorId: string;
+    action: string;
+    entityType: "property" | "offering" | "media" | "agreement" | "enquiry" | "user" | "taxonomy";
+    entityId: string;
+    detail?: Record<string, unknown>;
+  },
+): Promise<void> {
+  await db.insert(auditLog).values(entry);
+}
