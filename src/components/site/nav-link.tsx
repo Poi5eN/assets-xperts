@@ -3,13 +3,23 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-export function NavLink({ href, children }: { href: string; children: React.ReactNode }) {
-  const current = usePathname() === href;
+export function NavLink({
+  href,
+  children,
+  onClick,
+}: {
+  href: string;
+  children: React.ReactNode;
+  onClick?: () => void;
+}) {
+  const pathname = usePathname();
+  const active = pathname === href || pathname.startsWith(`${href}/`);
   return (
     <Link
       href={href}
-      aria-current={current ? "page" : undefined}
-      className="hover:text-lamp aria-[current=page]:text-lamp py-1 font-medium transition-colors"
+      onClick={onClick}
+      aria-current={active ? "page" : undefined}
+      className="hover:text-teal aria-[current=page]:text-teal inline-flex min-h-11 items-center py-2 text-sm font-medium whitespace-nowrap transition-colors aria-[current=page]:font-semibold"
     >
       {children}
     </Link>

@@ -13,6 +13,8 @@ const ready: ReadinessInput = {
   photoCount: 2,
   hasCover: true,
   openOfferings: 1,
+  openSaleOfferings: 0,
+  preLeased: false,
   publicDeliveries: 0,
   agreement: "valid",
 };
@@ -26,6 +28,11 @@ describe("publish rules", () => {
     expect(
       missing({ summary: "  ", hasCover: false, openOfferings: 0, agreement: "missing" }),
     ).toEqual(["summary", "photos", "offer", "basis"]);
+  });
+
+  it("requires pre-leased status before a sale offering can publish", () => {
+    expect(missing({ openSaleOfferings: 1, preLeased: false })).toEqual(["sale_preleased"]);
+    expect(missing({ openSaleOfferings: 1, preLeased: true })).toEqual([]);
   });
 
   it("blocks offerings on an expired MOU but allows a delivered showcase", () => {

@@ -125,6 +125,19 @@ export function PropertyForm({
         );
       })}
       <CheckField
+        label="Pre-leased asset (required before any sale offering can publish)"
+        name="preLeased"
+        defaultChecked={property?.preLeased}
+        className="col-span-full"
+      />
+      <TextField
+        label="Public tenant description (optional)"
+        name="publicTenantSummary"
+        hint="Only public descriptions cleared by the owner, e.g. Multinational technology occupier."
+        defaultValue={property?.publicTenantSummary}
+        className="col-span-full"
+      />
+      <CheckField
         label="Feature this property first in lists"
         name="isFeatured"
         defaultChecked={property?.isFeatured}

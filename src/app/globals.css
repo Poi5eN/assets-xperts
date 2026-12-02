@@ -1,78 +1,148 @@
 @import "tailwindcss";
-@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource-variable/outfit";
+@import "@fontsource-variable/plus-jakarta-sans";
 
-/* Design tokens. Change the brand here; see DESIGN.md for how they are used. */
+/* Design tokens from DESIGN.md — warm paper/sand surfaces paired with logo teal. */
 @theme {
-  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
-  --color-ink: #081c1f;
-  --color-deep: #0d3437;
+  --font-display:
+    "Outfit Variable", "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-paper: #ffffff;
+  --color-sand: #f4f0ea;
+  --color-stone: #e6dccd;
+  --color-ink: #1a1a1a;
+  --color-muted: #5b5b5b;
+  --color-line: #e4e0d8;
   --color-teal: #0f766e;
-  --color-mist: #e9f0ef;
-  --color-paper: #f8faf9;
-  --color-line: #cfdcda;
-  --color-muted: #4d6668;
-  /* Lit windows at dusk. Used sparingly: actions and the active state. */
-  --color-lamp: #f4b860;
+  --color-teal-dark: #0a534d;
   --color-danger: #a62b1f;
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+    scrollbar-color: var(--color-stone) transparent;
+  }
   body {
-    @apply bg-paper font-sans text-ink antialiased;
+    @apply bg-paper font-sans text-ink text-base antialiased;
+    overflow-x: clip;
   }
   h1,
   h2,
   h3 {
     text-wrap: balance;
   }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background-color: color-mix(in srgb, var(--color-teal) 18%, transparent);
+    color: var(--color-ink);
+  }
   :focus-visible {
-    outline: 3px solid var(--color-lamp);
+    outline: 3px solid var(--color-teal);
     outline-offset: 2px;
   }
 }
 
-/* Expanded cut of the same family for architectural headlines. */
+/* Architectural headline voice: balanced light + bold contrast */
 @utility display {
-  font-stretch: 122%;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  line-height: 1.02;
+  font-family: var(--font-display);
+  font-weight: 300;
+  letter-spacing: -0.025em;
+  line-height: 1.06;
 }
 
 @utility shell {
-  @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
+  @apply mx-auto w-full max-w-[75rem] px-5 sm:px-8;
 }
 
 @utility btn {
-  @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-sm px-5 py-3 text-sm font-semibold transition-colors disabled:cursor-wait disabled:opacity-60;
+  @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold tracking-[-0.01em] transition-all duration-200 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60;
 }
 @utility btn-primary {
-  @apply bg-lamp text-ink hover:bg-[#ffcb7d];
+  @apply bg-teal hover:bg-teal-dark text-white shadow-sm hover:shadow-md;
 }
 @utility btn-dark {
-  @apply bg-deep text-white hover:bg-ink;
+  @apply bg-ink hover:bg-teal text-white shadow-sm hover:shadow-md;
 }
 @utility btn-quiet {
-  @apply border-line text-ink hover:bg-mist border bg-white;
+  @apply border-line text-ink hover:border-stone hover:bg-sand border bg-paper shadow-2xs;
+}
+@utility btn-pill {
+  @apply bg-stone text-ink hover:bg-ink inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-5 py-2 text-sm font-semibold tracking-[-0.01em] transition-all duration-200 hover:text-white active:scale-[0.98];
 }
 
 @utility field {
-  @apply border-line text-ink aria-invalid:border-danger mt-1 block w-full rounded-sm border bg-white px-3 py-2.5 text-sm;
+  @apply border-line text-ink bg-paper aria-invalid:border-danger mt-1 block min-h-11 w-full rounded-lg border px-3.5 py-2.5 text-base transition-colors sm:text-sm;
+}
+
+select.field {
+  display: inline-block;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 2.75rem;
+  line-height: 1.25;
+  overflow: hidden;
+  padding-right: 2.5rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%235b5b5b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1rem;
+}
+
+select.field::picker-icon {
+  display: none;
 }
 
 @utility panel {
-  @apply border-line rounded-sm border bg-white p-5 sm:p-6;
+  @apply border-line bg-paper rounded-2xl border p-6 shadow-sm;
+}
+
+/* Interactive card: keeps layout grounded while inner media/arrow respond smoothly */
+@utility card-interactive {
+  @apply border-line bg-paper rounded-2xl border shadow-sm transition-all duration-300 hover:border-stone hover:shadow-md;
 }
 
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(1.25rem);
+    transform: translateY(1rem);
   }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Progressive scroll reveal — content stays visible when animations are disabled or before JS */
+[data-reveal] {
+  transition:
+    opacity 550ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 550ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .rise {
-    animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  [data-reveal="hidden"] {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  [data-reveal="visible"] {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
 }

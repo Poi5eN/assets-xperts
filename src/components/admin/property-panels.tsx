@@ -171,10 +171,12 @@ function DeliveryFields({
   outcome,
   areaSqft,
   today,
+  mediaOptions = [],
 }: {
   outcome?: "leased" | "sold";
   areaSqft?: number;
   today: string;
+  mediaOptions?: [string, string][];
 }) {
   return (
     <>
@@ -187,6 +189,8 @@ function DeliveryFields({
           options={[
             ["leased", "Leased"],
             ["sold", "Sold"],
+            ["asset_managed", "Asset managed"],
+            ["interiors", "Interiors delivered"],
           ]}
           defaultValue="leased"
         />
@@ -206,6 +210,15 @@ function DeliveryFields({
         defaultValue={areaSqft}
       />
       <TextField label="Public note" name="headline" hint="Do not include confidential terms" />
+      {mediaOptions.length > 0 && (
+        <SelectField
+          label="Delivery photo (optional)"
+          name="mediaId"
+          placeholder="Use building cover"
+          options={mediaOptions}
+          className="col-span-full"
+        />
+      )}
       <CheckField
         label="Show in Delivered"
         name="isPublic"
@@ -319,18 +332,24 @@ export function DeliveriesPanel({
   deliveries,
   today,
   canRemove,
+  media = [],
 }: {
   propertyId: string;
   deliveries: {
     id: string;
-    outcome: "leased" | "sold";
+    outcome: "leased" | "sold" | "asset_managed" | "interiors";
     completedOn: string;
     areaSqft: number;
     isPublic: boolean;
   }[];
   today: string;
   canRemove: boolean;
+  media?: { id: string; alt: string; isCover: boolean }[];
 }) {
+  const mediaOptions: [string, string][] = media.map((m, index) => [
+    m.id,
+    `${m.isCover ? "Cover" : `Photo ${index + 1}`}: ${m.alt.slice(0, 48)}`,
+  ]);
   return (
     <section className="panel" aria-labelledby="deliveries">
       <h2 id="deliveries" className="text-lg font-semibold">
@@ -367,7 +386,7 @@ export function DeliveriesPanel({
           action={recordDeliveryAction.bind(null, propertyId, null)}
           className="mt-3 grid gap-3 sm:grid-cols-2"
         >
-          <DeliveryFields today={today} />
+          <DeliveryFields today={today} mediaOptions={mediaOptions} />
           <div>
             <SubmitButton>Add record</SubmitButton>
           </div>
@@ -397,7 +416,7 @@ export function PhotosPanel({
       <ul className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
         {media.map((item) => (
           <li key={item.id}>
-            <div className="bg-mist relative aspect-4/3 overflow-hidden rounded-sm">
+            <div className="bg-sand relative aspect-4/3 overflow-hidden rounded-lg">
               {/* Unoptimised: the optimiser cannot send the session cookie for draft photos. */}
               <Image
                 src={item.src}
@@ -470,7 +489,7 @@ export function AgreementPanel({
   agreement: AgreementInput | null;
 }) {
   return (
-    <section className="panel border-lamp border-2" aria-labelledby="agreement">
+    <section className="panel border-teal border-2" aria-labelledby="agreement">
       <h2 id="agreement" className="text-lg font-semibold">
         Ownership basis and owner terms
       </h2>

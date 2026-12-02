@@ -8,6 +8,7 @@ import { enquiries, offerings, properties } from "@/db/schema";
 import { recordAudit } from "@/modules/audit/log";
 import { type Actor, can } from "@/modules/auth/policy";
 import { consumeRateLimit, hashIdentifier } from "@/modules/auth/rate-limit";
+import { enqueueJob } from "@/modules/jobs/service";
 import { DomainError } from "@/modules/shared/errors";
 
 import type { EnquiryInput } from "./validation";
@@ -37,16 +38,27 @@ export async function createEnquiry(db: Database, input: EnquiryInput, ip: strin
         })
       : undefined;
 
-  await db.insert(enquiries).values({
-    name,
-    phone,
-    email,
-    company,
-    audience,
-    message,
-    propertyId: property?.id ?? null,
-    offeringId: offering?.id ?? null,
-    consentedAt: new Date(),
+  await db.transaction(async (tx) => {
+    const [created] = await tx
+      .insert(enquiries)
+      .values({
+        name,
+        phone,
+        email,
+        company,
+        audience,
+        message,
+        propertyId: property?.id ?? null,
+        offeringId: offering?.id ?? null,
+        consentedAt: new Date(),
+      })
+      .returning({ id: enquiries.id });
+
+    await enqueueJob(tx, "enquiry_alert", {
+      enquiryId: created!.id,
+      audience,
+      propertyId: property?.id ?? null,
+    });
   });
 }
 

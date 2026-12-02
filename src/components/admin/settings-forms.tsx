@@ -1,6 +1,7 @@
 "use client";
 
 import { ActionForm, SelectField, SubmitButton, TextField } from "@/components/ui/form";
+import { changePasswordAction } from "@/modules/auth/actions";
 import { addTaxonomyAction } from "@/modules/taxonomy/actions";
 import { createUserAction, userActiveAction } from "@/modules/users/actions";
 
@@ -78,6 +79,35 @@ export function UserActiveButton({ id, active }: { id: string; active: boolean }
       <SubmitButton name="active" value={String(!active)} className="btn btn-quiet py-1.5">
         {active ? "Deactivate" : "Restore"}
       </SubmitButton>
+    </ActionForm>
+  );
+}
+
+export function ChangePasswordForm() {
+  return (
+    <ActionForm
+      action={changePasswordAction}
+      replaceOnSuccess
+      className="mt-4 grid gap-3 sm:grid-cols-2"
+    >
+      <TextField
+        label="Current password"
+        name="currentPassword"
+        type="password"
+        required
+        autoComplete="current-password"
+      />
+      <TextField
+        label="New password"
+        name="newPassword"
+        type="password"
+        required
+        autoComplete="new-password"
+        hint="At least 12 characters. Signs out other devices."
+      />
+      <div className="sm:col-span-2">
+        <SubmitButton className="btn btn-quiet">Update password</SubmitButton>
+      </div>
     </ActionForm>
   );
 }

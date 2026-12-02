@@ -1,5 +1,15 @@
 import { sql } from "drizzle-orm";
-import { check, index, jsonb, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import {
+  check,
+  index,
+  integer,
+  jsonb,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core";
 
 import { users } from "./auth";
 import { offerings, properties } from "./catalog";
@@ -61,4 +71,23 @@ export const auditLog = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index("audit_entity_idx").on(t.entityType, t.entityId, t.createdAt)],
+);
+
+export const jobStatus = pgEnum("job_status", ["pending", "processing", "completed", "failed"]);
+
+export const jobs = pgTable(
+  "jobs",
+  {
+    id: id(),
+    type: text().notNull(),
+    payload: jsonb().$type<Record<string, unknown>>().notNull().default({}),
+    status: jobStatus().notNull().default("pending"),
+    attempts: integer().notNull().default(0),
+    maxAttempts: integer().notNull().default(5),
+    lastError: text(),
+    runAfter: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    completedAt: timestamp({ withTimezone: true }),
+    ...timestamps(),
+  },
+  (t) => [index("jobs_status_run_idx").on(t.status, t.runAfter)],
 );

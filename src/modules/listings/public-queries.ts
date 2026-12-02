@@ -16,7 +16,13 @@ import {
 import { mediaUrl } from "@/modules/media/url";
 import { formatAreaRange, formatPrice, todayIso } from "@/modules/shared/format";
 
-import { OPEN_STATUSES, type OfferingKind, type Section } from "./domain";
+import {
+  DELIVERY_OUTCOME_LABELS,
+  type DeliveryOutcome,
+  OPEN_STATUSES,
+  type OfferingKind,
+  type Section,
+} from "./domain";
 import type { SectionFilters } from "./validation";
 
 /*
@@ -30,6 +36,16 @@ const parentLocation = alias(locations, "parent_location");
 
 export type Photo = { id: string; src: string; alt: string; width: number; height: number };
 
+export type DeliverySnapshot = {
+  id: string;
+  outcome: DeliveryOutcome;
+  outcomeLabel: string;
+  completedOn: string;
+  areaSqft: number;
+  headline: string | null;
+  photo: Photo | null;
+};
+
 export type ListingCard = {
   id: string;
   slug: string;
@@ -39,6 +55,10 @@ export type ListingCard = {
   cover: Photo | null;
   areaLabel: string;
   detail: string;
+  summary: string | null;
+  preLeased: boolean;
+  publicTenantSummary: string | null;
+  delivery?: DeliverySnapshot;
 };
 
 const published = () => eq(properties.publishStatus, "published");
@@ -63,7 +83,7 @@ function openOffering(db: Database, kind?: OfferingKind, minArea?: number): SQL 
   )!;
 }
 
-function publicDelivery(db: Database, minArea?: number): SQL {
+function publicDelivery(db: Database, minArea?: number, outcome?: DeliveryOutcome): SQL {
   return exists(
     db
       .select({ one: sql`1` })
@@ -72,22 +92,28 @@ function publicDelivery(db: Database, minArea?: number): SQL {
         and(
           eq(deliveries.propertyId, properties.id),
           eq(deliveries.isPublic, true),
+          outcome ? eq(deliveries.outcome, outcome) : undefined,
           minArea ? gte(deliveries.areaSqft, minArea) : undefined,
         ),
       ),
   );
 }
 
-const inSection = (db: Database, section: Section, minArea?: number) =>
-  section === "delivered" ? publicDelivery(db, minArea) : openOffering(db, section, minArea);
+const inSection = (db: Database, section: Section, minArea?: number, outcome?: DeliveryOutcome) =>
+  section === "delivered"
+    ? publicDelivery(db, minArea, outcome)
+    : openOffering(db, section, minArea);
 
 const cardColumns = {
   id: properties.id,
   slug: properties.slug,
   name: properties.name,
+  summary: properties.summary,
   typeName: propertyTypes.name,
   locationName: locations.name,
   cityName: parentLocation.name,
+  preLeased: properties.preLeased,
+  publicTenantSummary: properties.publicTenantSummary,
 };
 
 const place = (row: { locationName: string; cityName: string | null }) =>
@@ -150,6 +176,7 @@ async function publicDeliveriesFor(db: Database, ids: string[]) {
       completedOn: deliveries.completedOn,
       areaSqft: deliveries.areaSqft,
       headline: deliveries.headline,
+      mediaId: deliveries.mediaId,
     })
     .from(deliveries)
     .where(and(inArray(deliveries.propertyId, ids), eq(deliveries.isPublic, true)))
@@ -160,9 +187,12 @@ type CardRow = {
   id: string;
   slug: string;
   name: string;
+  summary: string | null;
   typeName: string;
   locationName: string;
   cityName: string | null;
+  preLeased: boolean;
+  publicTenantSummary: string | null;
 };
 
 async function toCards(db: Database, section: Section, rows: CardRow[]): Promise<ListingCard[]> {
@@ -170,23 +200,47 @@ async function toCards(db: Database, section: Section, rows: CardRow[]): Promise
   const covers = await coversFor(db, ids);
   const open = section === "delivered" ? [] : await openOfferingsFor(db, ids);
   const done = section === "delivered" ? await publicDeliveriesFor(db, ids) : [];
+  const deliveryMediaIds = done.map((d) => d.mediaId).filter((v): v is string => Boolean(v));
+  const deliveryMedia = deliveryMediaIds.length
+    ? new Map(
+        (
+          await db.select().from(propertyMedia).where(inArray(propertyMedia.id, deliveryMediaIds))
+        ).map((m) => [m.id, toPhoto(m)]),
+      )
+    : new Map<string, Photo>();
 
   return rows.map((row) => {
+    const cover = covers.get(row.id) ?? null;
     const base = {
       id: row.id,
       slug: row.slug,
       name: row.name,
+      summary: row.summary,
       typeName: row.typeName,
       place: place(row),
-      cover: covers.get(row.id) ?? null,
+      cover,
+      preLeased: row.preLeased,
+      publicTenantSummary: row.publicTenantSummary,
     };
     if (section === "delivered") {
       const latest = done.find((d) => d.propertyId === row.id)!;
       const year = latest.completedOn.slice(0, 4);
+      const outcomeLabel = DELIVERY_OUTCOME_LABELS[latest.outcome];
+      const deliveryPhoto = (latest.mediaId ? deliveryMedia.get(latest.mediaId) : null) ?? cover;
       return {
         ...base,
+        cover: deliveryPhoto,
         areaLabel: formatAreaRange(latest.areaSqft, latest.areaSqft),
-        detail: `${latest.outcome === "sold" ? "Sold" : "Leased"} in ${year}`,
+        detail: `${outcomeLabel} in ${year}`,
+        delivery: {
+          id: latest.id,
+          outcome: latest.outcome,
+          outcomeLabel,
+          completedOn: latest.completedOn,
+          areaSqft: latest.areaSqft,
+          headline: latest.headline,
+          photo: deliveryPhoto,
+        },
       };
     }
     const mine = open.filter((o) => o.propertyId === row.id && o.kind === section);
@@ -213,7 +267,7 @@ function baseCardQuery(db: Database) {
 export async function listSection(db: Database, section: Section, filters: SectionFilters = {}) {
   const where = and(
     published(),
-    inSection(db, section, filters.minArea),
+    inSection(db, section, filters.minArea, filters.outcome),
     filters.type ? eq(propertyTypes.slug, filters.type) : undefined,
     filters.city
       ? or(eq(locations.slug, filters.city), eq(parentLocation.slug, filters.city))
@@ -244,7 +298,11 @@ export async function homeOverview(db: Database) {
   const overview = await Promise.all(
     sections.map(async (section) => {
       const result = await listSection(db, section);
-      return { section, total: result.total, items: result.items.slice(0, 3) };
+      return {
+        section,
+        total: result.total,
+        items: result.items.slice(0, section === "delivered" ? 4 : 3),
+      };
     }),
   );
   return overview;
@@ -323,6 +381,8 @@ export async function getPublicProperty(db: Database, slug: string) {
     name: row.name,
     typeName: row.typeName,
     place: place(row),
+    preLeased: row.preLeased,
+    publicTenantSummary: row.publicTenantSummary,
     summary: row.summary,
     description: row.description,
     totalAreaSqft: row.totalAreaSqft,

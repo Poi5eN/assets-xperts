@@ -49,7 +49,7 @@ export async function lockProperty(tx: Transaction, propertyId: string) {
 export async function readinessInput(db: Executor, propertyId: string): Promise<ReadinessInput> {
   const property = await db.query.properties.findFirst({
     where: eq(properties.id, propertyId),
-    columns: { summary: true },
+    columns: { summary: true, preLeased: true },
   });
   if (!property) throw new DomainError("That property no longer exists.", "not_found");
   // Sequential on purpose: a transaction runs on a single connection.
@@ -62,6 +62,14 @@ export async function readinessInput(db: Executor, propertyId: string): Promise<
     offerings,
     and(eq(offerings.propertyId, propertyId), inArray(offerings.status, [...OPEN_STATUSES])),
   );
+  const openSaleOfferings = await db.$count(
+    offerings,
+    and(
+      eq(offerings.propertyId, propertyId),
+      eq(offerings.kind, "sale"),
+      inArray(offerings.status, [...OPEN_STATUSES]),
+    ),
+  );
   const publicDeliveries = await db.$count(
     deliveries,
     and(eq(deliveries.propertyId, propertyId), eq(deliveries.isPublic, true)),
@@ -71,6 +79,8 @@ export async function readinessInput(db: Executor, propertyId: string): Promise<
     photoCount,
     hasCover: coverCount > 0,
     openOfferings,
+    openSaleOfferings,
+    preLeased: property.preLeased,
     publicDeliveries,
     agreement: await getAgreementState(db, propertyId, todayIso()),
   };
@@ -269,6 +279,7 @@ export async function saveOffering(
         .returning({ id: offerings.id });
       id = created!.id;
     }
+    await assertStillPublishable(tx, propertyId);
     await recordAudit(tx, {
       actorId: actor.id,
       action: offeringId ? "update" : "create",
@@ -333,6 +344,15 @@ export async function recordDelivery(
         throw new DomainError(`A ${offering.kind} offering completes as "${expected}".`);
       }
       await tx.update(offerings).set({ status: "closed" }).where(eq(offerings.id, offeringId));
+    }
+    if (input.mediaId) {
+      const ownedMedia = await tx.query.propertyMedia.findFirst({
+        where: and(eq(propertyMedia.id, input.mediaId), eq(propertyMedia.propertyId, propertyId)),
+        columns: { id: true },
+      });
+      if (!ownedMedia) {
+        throw new DomainError("Choose a photo that belongs to this property.", "conflict");
+      }
     }
     const [created] = await tx
       .insert(deliveries)

@@ -2,8 +2,16 @@
 
 export type OfferingKind = "lease" | "sale";
 export type OfferingStatus = "available" | "under_offer" | "closed" | "withdrawn";
+export type DeliveryOutcome = "leased" | "sold" | "asset_managed" | "interiors";
 export type Section = OfferingKind | "delivered";
 export type AgreementState = "missing" | "valid" | "expired";
+
+export const DELIVERY_OUTCOME_LABELS: Record<DeliveryOutcome, string> = {
+  leased: "Leased",
+  sold: "Sold",
+  asset_managed: "Asset managed",
+  interiors: "Interiors delivered",
+};
 
 export const OPEN_STATUSES = ["available", "under_offer"] as const satisfies OfferingStatus[];
 
@@ -25,6 +33,8 @@ export type ReadinessInput = {
   photoCount: number;
   hasCover: boolean;
   openOfferings: number;
+  openSaleOfferings: number;
+  preLeased: boolean;
   publicDeliveries: number;
   agreement: AgreementState;
 };
@@ -44,6 +54,11 @@ export function publishReadiness(input: ReadinessInput): ReadinessItem[] {
       key: "offer",
       label: "An open lease or sale offering, or a public delivery",
       done: input.openOfferings > 0 || input.publicDeliveries > 0,
+    },
+    {
+      key: "sale_preleased",
+      label: "Marked pre-leased before a sale offering can publish",
+      done: input.openSaleOfferings === 0 || input.preLeased,
     },
     {
       key: "basis",

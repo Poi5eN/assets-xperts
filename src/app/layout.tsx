@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { ScrollToTop } from "@/components/site/scroll-to-top";
 import { site } from "@/lib/site";
 
 import "./globals.css";
@@ -10,6 +11,7 @@ export function generateMetadata(): Metadata {
     metadataBase: new URL(process.env.SITE_URL || "http://localhost:3000"),
     title: { default: `${site.name} | ${site.tagline}`, template: `%s | ${site.name}` },
     description: site.description,
+    icons: { icon: "/favicon.svg" },
     robots: { index: indexable, follow: indexable },
   };
 }
@@ -17,7 +19,10 @@ export function generateMetadata(): Metadata {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en-IN">
-      <body>{children}</body>
+      <body>
+        <ScrollToTop />
+        {children}
+      </body>
     </html>
   );
 }

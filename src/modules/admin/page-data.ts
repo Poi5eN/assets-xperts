@@ -6,7 +6,7 @@ import { type Actor, can } from "@/modules/auth/policy";
 import { listEnquiries } from "@/modules/enquiries/service";
 import * as queries from "@/modules/listings/admin-queries";
 import { publishReadiness } from "@/modules/listings/domain";
-import { activeAttributeDefinitions, readinessInput } from "@/modules/listings/service";
+import { readinessInput } from "@/modules/listings/service";
 import { todayIso } from "@/modules/shared/format";
 import { listTaxonomy } from "@/modules/taxonomy/service";
 import { listUsers } from "@/modules/users/service";
@@ -27,11 +27,7 @@ export const propertyList = (filters: Parameters<typeof queries.listAdminPropert
   queries.listAdminProperties(getDb(), filters);
 
 export async function propertyFormOptions() {
-  const db = getDb();
-  const [taxonomy, attributes] = await Promise.all([
-    listTaxonomy(db),
-    activeAttributeDefinitions(db),
-  ]);
+  const taxonomy = await listTaxonomy(getDb());
   const cityNames = new Map(taxonomy.places.map((p) => [p.id, p.name]));
   return {
     types: taxonomy.types.map((t) => [t.id, t.name] as [string, string]),
@@ -41,7 +37,7 @@ export async function propertyFormOptions() {
         return [p.id, city ? `${city}: ${p.name}` : p.name] as [string, string];
       })
       .sort((a, b) => a[1].localeCompare(b[1])),
-    attributes,
+    attributes: taxonomy.attributes.filter((a) => a.isActive),
   };
 }
 

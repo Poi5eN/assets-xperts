@@ -8,7 +8,7 @@ import { timestamps } from "./columns";
 export const ownershipBasis = pgEnum("ownership_basis", ["owned", "mou"]);
 
 /** Separate Postgres schema: access can later be revoked from a read-only or public DB role. */
-export const privateSchema = pgSchema("private");
+export const privateSchema = pgSchema(process.env.DB_PRIVATE_SCHEMA || "private");
 
 export const ownerAgreements = privateSchema.table(
   "owner_agreements",

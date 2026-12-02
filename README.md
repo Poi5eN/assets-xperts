@@ -1,75 +1,43 @@
-# Assets Xperts website
+# Assets Xperts Platform
 
-Public site (Delivered, For lease, For sale, property pages, enquiries) and an admin for
-listings, photos, owner terms, enquiries, lists and users.
+Full-stack commercial real estate asset management platform built with Next.js 16 App Router, TypeScript, Tailwind CSS 4, Drizzle ORM, and PostgreSQL 16 (`pgvector`).
 
-**Status: version 0.1 application code; spec, design, copy and plan as of 30 November 2026. Not ready for public launch.** All listings are
-invented demo data with generated illustrations. The new design in `DESIGN.md` is not built
-yet.
+**Status:** Phases 0 through 4 implemented and verified cleanly locally (public showcase & filters, admin CMS & MOU privacy boundary, Insights news curation & email opt-in, pgvector RAG AI Assistant, and WhatsApp/SMS opt-in/broadcast pipeline). Currently loaded with clearly labelled **Sample** commercial listings paired with real Unsplash commercial architecture photography ready for content replacement before go-live.
 
-## Run it
+## Quick Start
 
-Needs Node 22+ and Docker (or any PostgreSQL 16).
+Needs Node 22+ and PostgreSQL 16 with `pgvector` (via Docker / Colima).
 
 ```bash
+cp .env.example .env      # Set DATABASE_URL, IP_HASH_SALT (>=16 chars), ADMIN_EMAIL, ADMIN_PASSWORD
+docker compose up -d      # Starts pgvector/pgvector:pg16 on port 5433
 npm ci
-cp .env.example .env      # set IP_HASH_SALT, ADMIN_EMAIL, ADMIN_PASSWORD
-docker compose up -d      # Postgres on port 5433
-npm run db:migrate
-npm run db:seed           # optional demo data
-npm run admin:create
-npm run dev               # http://localhost:3000 and /admin
+npm run db:migrate        # Applies all Drizzle SQL migrations (0001..0004)
+npm run db:seed           # Seeds 9 sample commercial properties + real photos + insights + pgvector index
+npm run admin:create      # Creates initial Admin account from .env
+npm run dev               # Opens http://localhost:3000 and /admin
 ```
 
-PowerShell: use `Copy-Item .env.example .env` instead of `cp`.
-
-## Start building with an AI tool
-
-Using Antigravity: follow `docs/ANTIGRAVITY.md`, which has the setup and a prompt for each
-slice.
-
-Open this folder in the tool, then paste:
-
-> Read AGENTS.md, then use the run-phase skill. Start with the current phase in
-> docs/PROGRESS.md. Show me your plan and wait for approval.
-
-| Tool        | Instructions                 | Skills           | Agents                            |
-| ----------- | ---------------------------- | ---------------- | --------------------------------- |
-| Claude Code | `CLAUDE.md`                  | `.claude/skills` | `.claude/agents`                  |
-| Antigravity | `AGENTS.md`, `.agents/rules` | `.agents/skills` | `.agents/agents` (reviewers only) |
-| Codex       | `AGENTS.md`                  | `.agents/skills` | `.codex/agents`                   |
-
-- Use **one tool per branch**. Two agents editing the same files will overwrite each other.
-- MCP servers (browser and Next.js tools): Claude Code reads `.mcp.json`; Antigravity uses
-  `.agents/mcp_config.json` (the app may need the entries copied into its own config).
-  Codex: add the same two servers in its MCP settings.
-- Ask for an agent by name, for example "have design-reviewer check the home page".
-- Edit skills in `.agents/skills` and agents in `tooling/agents`, then `npm run ai:sync`.
-- Optional third-party skills: read them first, then `bash scripts/setup-ai-tools.sh`.
-  `DESIGN.md` overrides their taste.
-
-## Documents
-
-`docs/PRODUCT.md` spec · `docs/PLAN.md` phases · `docs/PROGRESS.md` current state ·
-`DESIGN.md` visual rules · `docs/CONTENT.md` copy and claims · `docs/ASSISTANT.md` AI assistant · `docs/COPY.md` site copy · `docs/NEWS.md` insights · `docs/ANTIGRAVITY.md` · `docs/ARCHITECTURE.md` ·
-`docs/STAKEHOLDER_QUESTIONS.md` · `ADOPT_IN_EXISTING_REPO.md` (setting this up in another repository)
-
-## First listing in the admin
-
-1. **Add property**: name, type, location, short summary. It saves as a draft.
-2. Upload photos (the first becomes the cover).
-3. Add a lease or sale offering, or past work.
-4. As an admin, record **Owned** or **MOU** under owner terms.
-5. **Publish**. The checklist shows anything missing.
-
-When a deal completes, use "Mark leased/sold and move to Delivered" on the offering.
-
-## Checks
+## Production Run
 
 ```bash
-npm run check    # generated files, format, lint, types, unit tests
-npm run build
-TEST_DATABASE_URL=postgres://ax:ax@127.0.0.1:5433/assets_xperts_test npm run test:integration
+npm run build             # Builds all 29 Next.js routes cleanly via --webpack
+npm run start             # Serves optimized production app on http://localhost:3000
 ```
 
-The integration tests **erase** the database named in `TEST_DATABASE_URL`.
+## Verification Commands
+
+```bash
+npm run check             # Sync check + Prettier + ESLint (--max-warnings=0) + typegen/tsc + 23 unit tests
+npm run build             # Full production bundle verification
+TEST_DATABASE_URL=postgres://ax:ax@127.0.0.1:5433/assets_xperts_test npm run test:integration
+                          # 19 end-to-end tests against disposable Postgres DB
+```
+
+> **Note:** Integration tests reset schemas on the database specified in `TEST_DATABASE_URL`. Always point `TEST_DATABASE_URL` at a dedicated test database (`assets_xperts_test`), never production.
+
+## Documentation Map
+
+- **[docs/GUIDE.md](docs/GUIDE.md)** — Complete site navigation map, step-by-step Admin CMS workflows, and all CLI commands.
+- **[docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md)** — Deep dive into the pgvector RAG AI Assistant, Insights feed scorer, security/privacy boundary, and background jobs.
+- **[DESIGN.md](DESIGN.md)** · **[docs/COPY.md](docs/COPY.md)** · **[docs/PLAN.md](docs/PLAN.md)** · **[docs/PROGRESS.md](docs/PROGRESS.md)** · **[docs/STAKEHOLDER_QUESTIONS.md](docs/STAKEHOLDER_QUESTIONS.md)**

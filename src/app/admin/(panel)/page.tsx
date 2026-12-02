@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { ChangePasswordForm } from "@/components/admin/settings-forms";
 import { dashboardData } from "@/modules/admin/page-data";
 import { requireActor } from "@/modules/auth/current";
 import { formatMonth } from "@/modules/shared/format";
@@ -64,6 +65,14 @@ export default async function Dashboard({ searchParams }: PageProps<"/admin">) {
           )}
         </section>
       )}
+      <section className="panel mt-6">
+        <details>
+          <summary className="cursor-pointer text-base font-semibold">
+            Account security · Change password
+          </summary>
+          <ChangePasswordForm />
+        </details>
+      </section>
     </>
   );
 }

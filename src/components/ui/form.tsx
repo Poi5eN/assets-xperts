@@ -30,7 +30,10 @@ export function ActionForm({
 
   if (replaceOnSuccess && state.status === "success") {
     return (
-      <p role="status" className="border-teal bg-mist text-ink border-l-4 p-5 font-medium">
+      <p
+        role="status"
+        className="border-teal bg-sand text-ink rounded-lg border-l-4 p-5 font-medium"
+      >
         {state.message}
       </p>
     );

@@ -5,3 +5,5 @@
 export * from "./auth";
 export * from "./catalog";
 export * from "./crm";
+export * from "./news";
+export * from "./assistant";

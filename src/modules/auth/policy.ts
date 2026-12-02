@@ -11,6 +11,10 @@ const permissions = {
   "agreement:manage": ["admin"],
   "taxonomy:manage": ["admin"],
   "user:manage": ["admin"],
+  "news:manage": ["admin", "editor"],
+  "assistant:docs": ["admin", "editor"],
+  "assistant:budget": ["admin"],
+  "broadcast:send": ["admin"],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof permissions;

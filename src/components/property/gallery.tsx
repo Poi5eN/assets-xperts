@@ -23,7 +23,7 @@ export function Gallery({ photos }: { photos: Photo[] }) {
                 setIndex(i);
                 dialog.current?.showModal();
               }}
-              className="bg-mist relative block aspect-4/3 h-full w-full cursor-zoom-in overflow-hidden rounded-sm"
+              className="bg-sand relative block aspect-4/3 h-full w-full cursor-zoom-in overflow-hidden rounded-2xl"
             >
               <Image
                 src={item.src}

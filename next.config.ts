@@ -19,6 +19,7 @@ const nextConfig: NextConfig = {
     serverActions: { bodySizeLimit: "12mb" },
   },
   images: {
+    unoptimized: true,
     formats: ["image/avif", "image/webp"],
   },
   async headers() {

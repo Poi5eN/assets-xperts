@@ -1,125 +1,328 @@
 import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
+import { Suspense } from "react";
 
-import { ListingCard } from "@/components/property/listing-card";
-import { SiteHeader } from "@/components/site/header";
-import { sections, site } from "@/lib/site";
+import { AvailableTabs } from "@/components/property/available-tabs";
+import { DeliveredStrip } from "@/components/property/delivered-strip";
+import { ValuePillars } from "@/components/property/value-pillars";
+import { ArrowDownIcon, ArrowRightIcon } from "@/components/ui/icons";
+import {
+  DeliveredStripSkeleton,
+  InsightsGridSkeleton,
+  ListingsGridSkeleton,
+} from "@/components/ui/loading";
+import { Reveal } from "@/components/ui/reveal";
+import { SectionHeader } from "@/components/ui/section-header";
+import { homeCopy } from "@/content/home";
+import { holdingCopy, site, whatsappUrl } from "@/content/site";
 import { homeData } from "@/modules/listings/page-data";
+import { formatTimeAgo } from "@/modules/news/domain";
+import { publicInsights } from "@/modules/news/page-data";
 
-const audiences = [
-  {
-    title: "Brokers and consultants",
-    body: "Deal directly with the party that owns or controls the asset. Area and availability are on every listing.",
-  },
-  {
-    title: "Investors and buyers",
-    body: "See what is on sale now, and the buildings we have already taken to completion.",
-  },
-  {
-    title: "Building owners",
-    body: "We take on commercial assets under an agreement, make them market ready and represent them.",
-  },
-];
+function HoldingView() {
+  const phone = process.env.CONTACT_PHONE?.trim() || undefined;
+  const email = process.env.CONTACT_EMAIL?.trim() || undefined;
+  const waHref = whatsappUrl(phone, site.whatsappGeneralMessage);
+
+  return (
+    <main id="main" className="bg-sand flex min-h-dvh items-center justify-center px-5 py-16">
+      <div className="panel max-w-xl text-center">
+        <Image
+          src={site.logoSrc}
+          alt={`${site.name} — ${site.tagline}`}
+          width={210}
+          height={32}
+          priority
+          className="mx-auto h-8 w-auto"
+        />
+        <h1 className="display mt-8 text-3xl sm:text-4xl">{holdingCopy.title}</h1>
+        <p className="text-muted mt-4 leading-relaxed">{holdingCopy.subtitle}</p>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          {phone && (
+            <a href={`tel:${phone.replace(/\s+/g, "")}`} className="btn btn-quiet">
+              Call {phone}
+            </a>
+          )}
+          {waHref && (
+            <a href={waHref} target="_blank" rel="noreferrer" className="btn btn-primary">
+              {site.whatsappLabel}
+            </a>
+          )}
+          {email && (
+            <a href={`mailto:${email}`} className="btn btn-quiet">
+              {email}
+            </a>
+          )}
+          {!phone && !email && (
+            <Link href="/contact" className="btn btn-primary">
+              Enquire
+            </Link>
+          )}
+        </div>
+      </div>
+    </main>
+  );
+}
+
+async function HomeAvailableSection({
+  overviewPromise,
+}: {
+  overviewPromise: ReturnType<typeof homeData>;
+}) {
+  const overview = await overviewPromise;
+  const lease = overview.find((s) => s.section === "lease") ?? { total: 0, items: [] };
+  const sale = overview.find((s) => s.section === "sale") ?? { total: 0, items: [] };
+  return <AvailableTabs lease={lease} sale={sale} />;
+}
+
+async function HomeDeliveredSection({
+  overviewPromise,
+}: {
+  overviewPromise: ReturnType<typeof homeData>;
+}) {
+  const overview = await overviewPromise;
+  const delivered = overview.find((s) => s.section === "delivered") ?? { total: 0, items: [] };
+  return <DeliveredStrip items={delivered.items} />;
+}
+
+async function HomeInsightsSection({
+  insightsPromise,
+}: {
+  insightsPromise: ReturnType<typeof publicInsights>;
+}) {
+  const latestInsights = await insightsPromise;
+  if (latestInsights.length === 0) return null;
+
+  return (
+    <section className="shell py-10 lg:py-14" aria-labelledby="insights-h">
+      <SectionHeader
+        id="insights-h"
+        title={homeCopy.insights.title}
+        boldSuffix={homeCopy.insights.boldSuffix}
+        subtitle={homeCopy.insights.line}
+        action={{ label: homeCopy.insights.link, href: "/insights" }}
+      />
+      <ul className="mt-8 grid gap-6 md:grid-cols-3">
+        {latestInsights.map((brief, idx) => (
+          <li key={brief.id}>
+            <Reveal delayMs={idx * 60} className="h-full">
+              <article className="card-interactive flex h-full flex-col justify-between gap-4 p-6">
+                <div>
+                  <div className="text-muted flex items-center justify-between gap-2 text-xs font-medium">
+                    <span>{brief.sourceName}</span>
+                    <span>{formatTimeAgo(brief.sourcePublishedAt)}</span>
+                  </div>
+                  <h3 className="mt-2.5 text-lg font-semibold leading-snug">{brief.headline}</h3>
+                  <p className="text-muted mt-2 text-sm leading-relaxed">{brief.summary}</p>
+                </div>
+                <a
+                  href={brief.originalUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-teal hover:text-teal-dark inline-flex items-center gap-1 text-sm font-semibold underline underline-offset-4"
+                >
+                  Read at {brief.sourceName} ↗
+                </a>
+              </article>
+            </Reveal>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 export default async function HomePage() {
   await connection();
-  const overview = await homeData();
-  const available = overview.find((s) => s.section === "lease")!;
+  if (process.env.HOLDING_PAGE === "true") {
+    return <HoldingView />;
+  }
+
+  const overviewPromise = homeData();
+  const insightsPromise = publicInsights(3);
+  const phone = process.env.CONTACT_PHONE?.trim() || undefined;
+  const waHref = whatsappUrl(phone, site.whatsappGeneralMessage);
 
   return (
-    <>
-      <SiteHeader overlay />
-      <main id="main">
-        {/* Three doors: the whole first screen is the navigation. */}
-        <section className="bg-ink relative flex min-h-dvh flex-col text-white">
-          <div className="from-ink/90 via-ink/60 pointer-events-none absolute inset-x-0 top-0 z-10 hidden h-1/2 bg-linear-to-b md:block to-transparent" />
-          <div className="shell rise pointer-events-none absolute inset-x-0 top-32 z-10 md:top-32">
-            <h1 className="display max-w-4xl text-4xl drop-shadow-lg sm:text-6xl lg:text-7xl">
-              Commercial buildings, made to work.
-            </h1>
-            <p className="mt-4 max-w-lg text-base text-white/90 drop-shadow sm:text-lg">
-              Space and assets in {site.region} that we own or manage ourselves.
-            </p>
-          </div>
-          <ul className="flex flex-1 flex-col pt-80 md:flex-row md:pt-0">
-            {overview.map(({ section, total, items }) => {
-              const cover = items.find((item) => item.cover)?.cover;
-              return (
-                <li
-                  key={section}
-                  className="group border-ink relative min-h-56 flex-1 overflow-hidden border-t transition-[flex-grow] duration-700 ease-out not-first:md:border-l md:border-t-0 md:focus-within:grow-[1.7] md:hover:grow-[1.7]"
-                >
-                  {cover ? (
-                    <Image
-                      src={cover.src}
-                      alt=""
-                      fill
-                      loading="eager"
-                      sizes="(min-width: 768px) 50vw, 100vw"
-                      className="object-cover transition-transform duration-1000 motion-safe:group-hover:scale-105"
-                    />
-                  ) : (
-                    <div className="bg-deep absolute inset-0" />
-                  )}
-                  <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/20 to-black/55" />
-                  <Link
-                    href={sections[section].href}
-                    className="absolute inset-0 flex flex-col justify-end p-6 sm:p-8"
-                  >
-                    <span className="text-lamp display text-5xl tabular-nums sm:text-6xl">
-                      {total}
-                    </span>
-                    <span className="display mt-2 text-2xl sm:text-3xl">
-                      {sections[section].label}
-                    </span>
-                    <span className="mt-2 max-w-sm text-sm text-white/80">
-                      {sections[section].intro}
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
+    <main id="main">
+      {/* 1. Full-viewport banner: Header (4.5rem) + Hero cover 100dvh on every screen size */}
+      <section className="bg-ink relative flex min-h-[calc(100dvh-4.5rem)] flex-col justify-end overflow-hidden text-white">
+        <Image
+          src="/images/commercial/hero-tower.jpg"
+          alt="Glass commercial office towers managed across Delhi NCR"
+          fill
+          priority
+          fetchPriority="high"
+          sizes="100vw"
+          className="object-cover object-center"
+        />
+        <div className="from-ink/92 via-ink/55 to-ink/20 absolute inset-0 bg-linear-to-t" />
+        <div className="from-ink/70 via-ink/20 absolute inset-0 bg-linear-to-r to-transparent" />
 
-        {available.items.length > 0 && (
-          <section className="shell py-20">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <h2 className="display text-3xl sm:text-4xl">Open for lease now</h2>
-              <Link href="/lease" className="text-teal font-semibold underline underline-offset-4">
-                See all {available.total}
+        <div className="shell rise relative py-10 sm:py-14 lg:py-16">
+          <h1 className="display max-w-3xl text-4xl sm:text-5xl lg:text-6xl">
+            {homeCopy.hero.headlineLight}{" "}
+            <span className="font-bold">{homeCopy.hero.headlineBold}</span>
+          </h1>
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-white/90 sm:text-lg">
+            {homeCopy.hero.support}
+          </p>
+          <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-wrap gap-3">
+              <Link href={homeCopy.hero.primaryCta.href} className="btn btn-primary group">
+                <span>{homeCopy.hero.primaryCta.label}</span>
+                <ArrowRightIcon className="size-4 transition-transform duration-200 motion-safe:group-hover:translate-x-1" />
+              </Link>
+              <Link
+                href={homeCopy.hero.secondaryCta.href}
+                className="bg-paper text-ink hover:bg-sand btn"
+              >
+                {homeCopy.hero.secondaryCta.label}
               </Link>
             </div>
-            <ul className="mt-8 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-              {available.items.map((card) => (
-                <li key={card.id}>
-                  <ListingCard card={card} />
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        <section className="bg-mist py-20">
-          <div className="shell">
-            <h2 className="display max-w-2xl text-3xl sm:text-4xl">
-              One accountable party between the owner and the market.
-            </h2>
-            <ul className="mt-10 grid gap-8 md:grid-cols-3">
-              {audiences.map((item) => (
-                <li key={item.title} className="border-teal border-t-4 pt-5">
-                  <h3 className="text-lg font-semibold">{item.title}</h3>
-                  <p className="text-muted mt-2">{item.body}</p>
-                </li>
-              ))}
-            </ul>
-            <Link href="/contact" className="btn btn-dark mt-10">
-              Tell us your requirement
-            </Link>
+            <a
+              href="#available-now-h"
+              className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-white/85 transition-colors hover:text-white"
+            >
+              <span>{homeCopy.hero.scrollCue}</span>
+              <ArrowDownIcon className="size-4" />
+            </a>
           </div>
-        </section>
-      </main>
-    </>
+        </div>
+      </section>
+
+      {/* 2. Interactive four-pillar summary */}
+      <ValuePillars />
+
+      {/* 3. Who we work with: four curated commercial photo tiles */}
+      <section
+        className="bg-sand border-line border-y py-10 lg:py-14"
+        aria-labelledby="audiences-h"
+      >
+        <div className="shell">
+          <SectionHeader
+            id="audiences-h"
+            title="Who"
+            boldSuffix="we work with"
+            subtitle="Four commercial real estate groups we serve every day."
+          />
+          <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {homeCopy.audiences.map((item, idx) => (
+              <li key={item.title}>
+                <Reveal delayMs={idx * 50} className="h-full">
+                  <Link
+                    href={item.href}
+                    className="bg-ink group relative flex h-full min-h-80 flex-col justify-end overflow-hidden rounded-2xl p-6 text-white shadow-sm transition-shadow duration-300 hover:shadow-lg"
+                  >
+                    <Image
+                      src={item.image}
+                      alt=""
+                      fill
+                      sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                      className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.04]"
+                    />
+                    <div className="from-ink/92 via-ink/55 to-ink/15 absolute inset-0 bg-linear-to-t" />
+                    <div className="relative">
+                      <h3 className="text-xl font-bold">{item.title}</h3>
+                      <p className="mt-2 text-sm leading-relaxed text-white/85">{item.body}</p>
+                      <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4">
+                        <span>{item.cta}</span>
+                        <ArrowRightIcon className="size-4 transition-transform duration-200 motion-safe:group-hover:translate-x-1" />
+                      </span>
+                    </div>
+                  </Link>
+                </Reveal>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* 4. Available now: streamed independently */}
+      <Suspense fallback={<ListingsGridSkeleton count={3} />}>
+        <HomeAvailableSection overviewPromise={overviewPromise} />
+      </Suspense>
+
+      {/* 5. What we do: four capability cards */}
+      <section className="bg-sand border-line border-t py-10 lg:py-14" aria-labelledby="services-h">
+        <div className="shell">
+          <SectionHeader
+            id="services-h"
+            title={homeCopy.services.title}
+            boldSuffix={homeCopy.services.boldSuffix}
+            subtitle={homeCopy.services.subtitle}
+            action={{ label: "About our model", href: "/about" }}
+          />
+          <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {homeCopy.services.items.map((service, idx) => (
+              <li key={service.title}>
+                <Reveal delayMs={idx * 50} className="h-full">
+                  <div className="card-interactive flex h-full flex-col p-6">
+                    <span className="bg-sand text-teal inline-flex size-9 items-center justify-center rounded-lg text-sm font-bold tabular-nums">
+                      {idx + 1}
+                    </span>
+                    <h3 className="mt-4 text-lg font-semibold">{service.title}</h3>
+                    <p className="text-muted mt-2 text-sm leading-relaxed">{service.body}</p>
+                  </div>
+                </Reveal>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* 6. How it works for owners: four numbered MOU steps */}
+      <section className="shell py-10 lg:py-14" aria-labelledby="owner-steps-h">
+        <SectionHeader
+          id="owner-steps-h"
+          title={homeCopy.ownerSteps.title}
+          boldSuffix={homeCopy.ownerSteps.boldSuffix}
+          subtitle={homeCopy.ownerSteps.subtitle}
+        />
+        <ol className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {homeCopy.ownerSteps.steps.map((step, idx) => (
+            <li key={step}>
+              <Reveal delayMs={idx * 50}>
+                <div className="border-teal border-t-2 pt-4">
+                  <p className="text-teal text-sm font-bold tabular-nums">Step {idx + 1}</p>
+                  <p className="mt-2 leading-relaxed font-medium">{step}</p>
+                </div>
+              </Reveal>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* 7. Delivered strip: streamed independently */}
+      <Suspense fallback={<DeliveredStripSkeleton />}>
+        <HomeDeliveredSection overviewPromise={overviewPromise} />
+      </Suspense>
+
+      {/* 8. Insights block: streamed independently */}
+      <Suspense fallback={<InsightsGridSkeleton count={3} />}>
+        <HomeInsightsSection insightsPromise={insightsPromise} />
+      </Suspense>
+
+      {/* 9. Contact band */}
+      <section className="shell py-10 lg:py-14">
+        <Reveal>
+          <div className="bg-sand border-line flex flex-col items-start justify-between gap-6 rounded-2xl border p-8 sm:flex-row sm:items-center sm:p-10">
+            <h2 className="display max-w-xl text-2xl sm:text-3xl">{homeCopy.contactBand.title}</h2>
+            <div className="flex flex-wrap gap-3">
+              <Link href="/contact" className="btn btn-primary group">
+                <span>{homeCopy.contactBand.primaryCta}</span>
+                <ArrowRightIcon className="size-4 transition-transform duration-200 motion-safe:group-hover:translate-x-1" />
+              </Link>
+              {waHref && (
+                <a href={waHref} target="_blank" rel="noreferrer" className="btn btn-quiet">
+                  {site.whatsappLabel}
+                </a>
+              )}
+            </div>
+          </div>
+        </Reveal>
+      </section>
+    </main>
   );
 }

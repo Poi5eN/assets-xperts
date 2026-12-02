@@ -2,7 +2,7 @@ import "server-only";
 
 import { createHash, randomBytes } from "node:crypto";
 
-import { and, eq, gt, lt } from "drizzle-orm";
+import { and, eq, gt, lt, ne } from "drizzle-orm";
 
 import type { Database } from "@/db/client";
 import { sessions, users } from "@/db/schema";
@@ -62,4 +62,27 @@ export async function findActor(db: Database, token: string): Promise<Actor | nu
 
 export async function endSession(db: Database, token: string): Promise<void> {
   await db.delete(sessions).where(eq(sessions.id, hashToken(token)));
+}
+
+export async function changePassword(
+  db: Database,
+  actor: Actor,
+  currentToken: string | undefined,
+  input: { currentPassword: string; newPassword: string },
+): Promise<void> {
+  const user = await db.query.users.findFirst({ where: eq(users.id, actor.id) });
+  if (!user || !(await verifyPassword(input.currentPassword, user.passwordHash))) {
+    throw new DomainError("Current password is incorrect.", "forbidden");
+  }
+  const passwordHash = await hashPassword(input.newPassword);
+  await db.transaction(async (tx) => {
+    await tx.update(users).set({ passwordHash }).where(eq(users.id, actor.id));
+    if (currentToken) {
+      await tx
+        .delete(sessions)
+        .where(and(eq(sessions.userId, actor.id), ne(sessions.id, hashToken(currentToken))));
+    } else {
+      await tx.delete(sessions).where(eq(sessions.userId, actor.id));
+    }
+  });
 }

@@ -8,7 +8,20 @@ export async function recordAudit(
   entry: {
     actorId: string;
     action: string;
-    entityType: "property" | "offering" | "media" | "agreement" | "enquiry" | "user" | "taxonomy";
+    entityType:
+      | "property"
+      | "offering"
+      | "media"
+      | "agreement"
+      | "enquiry"
+      | "user"
+      | "taxonomy"
+      | "news_source"
+      | "news_item"
+      | "assistant_settings"
+      | "knowledge_source"
+      | "faq_entry"
+      | "broadcast";
     entityId: string;
     detail?: Record<string, unknown>;
   },

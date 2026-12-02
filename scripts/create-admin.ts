@@ -8,7 +8,7 @@ import postgres from "postgres";
 import { users } from "../src/db/schema/auth";
 import { hashPassword, PASSWORD_MIN_LENGTH } from "../src/modules/auth/password";
 
-const { DATABASE_URL, ADMIN_NAME, ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
+const { DATABASE_URL, ADMIN_NAME, ADMIN_EMAIL, ADMIN_PASSWORD, DB_SCHEMA } = process.env;
 if (!DATABASE_URL || !ADMIN_EMAIL || !ADMIN_PASSWORD) {
   throw new Error("Set DATABASE_URL, ADMIN_EMAIL and ADMIN_PASSWORD (see .env.example).");
 }
@@ -16,7 +16,13 @@ if (ADMIN_PASSWORD.length < PASSWORD_MIN_LENGTH) {
   throw new Error(`ADMIN_PASSWORD needs at least ${PASSWORD_MIN_LENGTH} characters.`);
 }
 
-const sql = postgres(DATABASE_URL, { max: 1 });
+const sql = postgres(DATABASE_URL, {
+  max: 1,
+  connection:
+    DB_SCHEMA && DB_SCHEMA !== "public"
+      ? { search_path: `${DB_SCHEMA}, public, extensions` }
+      : undefined,
+});
 try {
   const created = await drizzle(sql, { casing: "snake_case" })
     .insert(users)

@@ -11,6 +11,11 @@ const schema = z.object({
   ALLOW_INDEXING: z.enum(["true", "false"]).default("false"),
   CONTACT_PHONE: z.string().default(""),
   CONTACT_EMAIL: z.string().default(""),
+  DB_SCHEMA: z.string().default("public"),
+  DB_PRIVATE_SCHEMA: z.string().default("private"),
+  SUPABASE_URL: z.string().default(""),
+  SUPABASE_SERVICE_ROLE_KEY: z.string().default(""),
+  SUPABASE_STORAGE_BUCKET: z.string().default("assets-xperts-media"),
 });
 
 export type Env = z.infer<typeof schema>;

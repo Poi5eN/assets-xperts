@@ -6,8 +6,17 @@ import { connection } from "next/server";
 
 import { EnquiryForm } from "@/components/property/enquiry-form";
 import { Gallery } from "@/components/property/gallery";
-import { SiteHeader } from "@/components/site/header";
-import { sections } from "@/lib/site";
+import { SharePropertyButton } from "@/components/property/share-button";
+import {
+  AreaIcon,
+  BuildingIcon,
+  CalendarIcon,
+  LayersIcon,
+  MapPinIcon,
+} from "@/components/ui/icons";
+import { propertyCopy } from "@/content/pages";
+import { sections, site, whatsappUrl } from "@/content/site";
+import { DELIVERY_OUTCOME_LABELS } from "@/modules/listings/domain";
 import { propertyBySlug } from "@/modules/listings/page-data";
 import { formatAreaRange, formatMonth, formatSqft, todayIso } from "@/modules/shared/format";
 
@@ -60,176 +69,231 @@ export default async function PropertyPage({ params }: Props) {
     ...property.specifications.map((s) => [s.label, s.value] as [string, string]),
   ];
 
+  const phone = process.env.CONTACT_PHONE?.trim() || undefined;
+  const siteUrl = process.env.SITE_URL || "http://localhost:3000";
+  const propertyUrl = `${siteUrl}/properties/${property.slug}`;
+  const waHref = whatsappUrl(
+    phone,
+    `Hi ${site.name}, I'm interested in ${property.name}, ${property.place}. ${propertyUrl}`,
+  );
+
   return (
-    <>
-      <SiteHeader overlay />
-      <main id="main">
-        <section className="bg-ink relative flex min-h-[78dvh] items-end text-white">
-          {cover && (
-            <Image
-              src={cover.src}
-              alt={cover.alt}
-              fill
-              loading="eager"
-              fetchPriority="high"
-              sizes="100vw"
-              className="object-cover"
-            />
-          )}
-          <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/10 to-black/30" />
-          <div className="shell rise relative pt-40 pb-10">
-            <Link
-              href={sections[section].href}
-              className="text-lamp text-sm font-semibold hover:underline"
-            >
-              {sections[section].title}
-            </Link>
-            <h1 className="display mt-3 max-w-4xl text-4xl sm:text-6xl lg:text-7xl">
-              {property.name}
-            </h1>
-            <p className="mt-3 text-lg text-white/85">
+    <main id="main" className="pb-20 lg:pb-0">
+      <section className="bg-sand border-line border-b py-10 lg:py-14">
+        <div className="shell grid items-center gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-6">
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href={sections[section].href}
+                className="bg-paper border-line text-teal inline-flex min-h-8 items-center rounded-full border px-3 py-1 text-xs font-semibold hover:underline"
+              >
+                {sections[section].title}
+              </Link>
+              {property.preLeased && (
+                <span className="bg-stone text-ink inline-flex min-h-8 items-center rounded-full px-3 py-1 text-xs font-semibold">
+                  {propertyCopy.preLeasedBadge}
+                </span>
+              )}
+            </div>
+            <h1 className="display mt-4 text-4xl sm:text-5xl">{property.name}</h1>
+            <p className="text-muted mt-3 text-lg">
               {property.address ? `${property.address}, ` : ""}
               {property.place}
             </p>
-          </div>
-        </section>
-
-        {/* The facts a broker needs, before any prose. */}
-        <dl className="bg-deep text-white">
-          <div className="shell grid grid-cols-2 gap-x-6 gap-y-5 py-6 md:grid-cols-4">
-            {facts.map(([label, value]) => (
-              <div key={label} className="border-lamp border-l-2 pl-4">
-                <dt className="text-xs text-white/65">{label}</dt>
-                <dd className="display mt-1 text-lg tabular-nums sm:text-xl">{value}</dd>
-              </div>
-            ))}
-          </div>
-        </dl>
-
-        <div className="shell grid gap-12 py-14 lg:grid-cols-[minmax(0,1fr)_22rem]">
-          <div className="flex flex-col gap-14">
-            {open.length > 0 && (
-              <section aria-labelledby="on-offer">
-                <h2 id="on-offer" className="display text-2xl">
-                  On offer
-                </h2>
-                <ul className="border-line mt-4 border-t">
-                  {open.map((offering) => (
-                    <li
-                      key={offering.id}
-                      className="border-line grid gap-x-4 gap-y-1 border-b py-4 sm:grid-cols-[1.4fr_1fr_1fr]"
-                    >
-                      <div>
-                        <p className="font-semibold">{offering.unitLabel}</p>
-                        <p className="text-muted text-sm">
-                          For {offering.kind}
-                          {offering.status === "under_offer" ? " · Under offer" : ""}
-                        </p>
-                      </div>
-                      <div>
-                        <p className="tabular-nums">{formatSqft(offering.areaSqft)}</p>
-                        <p className="text-muted text-sm">{available(offering.availableFrom)}</p>
-                      </div>
-                      <p className="font-medium sm:text-right">{offering.priceLabel}</p>
-                    </li>
-                  ))}
-                </ul>
-              </section>
+            {property.publicTenantSummary && (
+              <p className="text-ink mt-3 text-sm font-medium">{property.publicTenantSummary}</p>
             )}
-
-            {(property.summary || property.description) && (
-              <section aria-labelledby="about">
-                <h2 id="about" className="display text-2xl">
-                  About the property
-                </h2>
-                {property.summary && <p className="mt-4 max-w-2xl text-lg">{property.summary}</p>}
-                {property.description && (
-                  <p className="text-muted mt-4 max-w-2xl whitespace-pre-line">
-                    {property.description}
-                  </p>
-                )}
-              </section>
-            )}
-
-            {property.photos.length > 0 && (
-              <section aria-labelledby="photos">
-                <h2 id="photos" className="display mb-4 text-2xl">
-                  Photos
-                </h2>
-                <Gallery photos={property.photos} />
-              </section>
-            )}
-
-            {details.length > 0 && (
-              <section aria-labelledby="specifications">
-                <h2 id="specifications" className="display text-2xl">
-                  Specifications
-                </h2>
-                <dl className="mt-4 grid gap-x-10 sm:grid-cols-2">
-                  {details.map(([label, value]) => (
-                    <div
-                      key={label}
-                      className="border-line flex justify-between gap-4 border-b py-3"
-                    >
-                      <dt className="text-muted">{label}</dt>
-                      <dd className="text-right font-medium">{value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </section>
-            )}
-
-            {property.deliveries.length > 0 && (
-              <section aria-labelledby="delivered">
-                <h2 id="delivered" className="display text-2xl">
-                  Delivered here
-                </h2>
-                <ul className="mt-4 flex flex-col gap-3">
-                  {property.deliveries.map((delivery) => (
-                    <li key={delivery.id} className="border-teal bg-mist border-l-4 p-4">
-                      <p className="font-semibold">
-                        {formatSqft(delivery.areaSqft)} {delivery.outcome},{" "}
-                        {formatMonth(delivery.completedOn)}
-                      </p>
-                      {delivery.headline && <p className="text-muted">{delivery.headline}</p>}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-
-            {property.coordinates && (
-              <a
-                href={`https://www.google.com/maps/search/?api=1&query=${property.coordinates.latitude},${property.coordinates.longitude}`}
-                target="_blank"
-                rel="noreferrer"
-                className="btn btn-quiet self-start"
-              >
-                Open in Google Maps
+            <div className="mt-6 flex flex-wrap gap-3">
+              <a href="#enquire" className="btn btn-primary">
+                Enquire
               </a>
-            )}
+              {waHref && (
+                <a href={waHref} target="_blank" rel="noreferrer" className="btn btn-quiet">
+                  WhatsApp
+                </a>
+              )}
+              <SharePropertyButton title={property.name} place={property.place} />
+            </div>
           </div>
 
-          <aside id="enquire" className="lg:sticky lg:top-6 lg:self-start">
-            <div className="panel">
-              <h2 className="display text-xl">Enquire about this property</h2>
-              <div className="mt-4">
-                <EnquiryForm
-                  propertySlug={property.slug}
-                  offerings={open.map((o) => [o.id, `${o.unitLabel} (${o.kind})`] as const)}
-                />
-              </div>
+          {cover && (
+            <div className="bg-stone relative aspect-[16/10] overflow-hidden rounded-2xl shadow-sm lg:col-span-6">
+              <Image
+                src={cover.src}
+                alt={cover.alt}
+                fill
+                loading="eager"
+                fetchPriority="high"
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                className="object-cover"
+              />
             </div>
-          </aside>
+          )}
+        </div>
+      </section>
+
+      {/* The facts a broker needs, before any prose. */}
+      <dl className="bg-ink text-white">
+        <div className="shell grid grid-cols-2 gap-x-6 gap-y-5 py-6 md:grid-cols-4">
+          {facts.map(([label, value]) => {
+            const Icon =
+              label === "Area on offer"
+                ? AreaIcon
+                : label === "Availability"
+                  ? CalendarIcon
+                  : label === "Building area"
+                    ? LayersIcon
+                    : BuildingIcon;
+            return (
+              <div key={label} className="border-teal border-l-2 pl-4">
+                <dt className="flex items-center gap-1.5 text-xs text-white/70">
+                  <Icon className="text-teal size-3.5" />
+                  <span>{label}</span>
+                </dt>
+                <dd className="mt-1 text-lg font-semibold tabular-nums sm:text-xl">{value}</dd>
+              </div>
+            );
+          })}
+        </div>
+      </dl>
+
+      <div className="shell grid gap-12 py-14 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="flex flex-col gap-12">
+          {open.length > 0 && (
+            <section aria-labelledby="on-offer">
+              <h2 id="on-offer" className="display text-2xl">
+                Available space
+              </h2>
+              <ul className="border-line mt-4 border-t">
+                {open.map((offering) => (
+                  <li
+                    key={offering.id}
+                    className="border-line grid gap-x-4 gap-y-2 border-b py-4 sm:grid-cols-[1.4fr_1fr_1fr_auto] sm:items-center"
+                  >
+                    <div>
+                      <p className="font-semibold">{offering.unitLabel}</p>
+                      <p className="text-muted text-sm">
+                        For {offering.kind}
+                        {offering.status === "under_offer" ? " · Under offer" : ""}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="font-medium tabular-nums">{formatSqft(offering.areaSqft)}</p>
+                      <p className="text-muted text-sm">{available(offering.availableFrom)}</p>
+                    </div>
+                    <p className="font-semibold tabular-nums sm:text-right">
+                      {offering.priceLabel}
+                    </p>
+                    <a href="#enquire" className="btn btn-pill text-xs">
+                      Enquire
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {(property.summary || property.description) && (
+            <section aria-labelledby="about">
+              <h2 id="about" className="display text-2xl">
+                Overview
+              </h2>
+              {property.summary && <p className="mt-4 max-w-2xl text-lg">{property.summary}</p>}
+              {property.description && (
+                <p className="text-muted mt-4 max-w-2xl whitespace-pre-line">
+                  {property.description}
+                </p>
+              )}
+            </section>
+          )}
+
+          {property.photos.length > 0 && (
+            <section aria-labelledby="photos">
+              <h2 id="photos" className="display mb-4 text-2xl">
+                Gallery
+              </h2>
+              <Gallery photos={property.photos} />
+            </section>
+          )}
+
+          {details.length > 0 && (
+            <section aria-labelledby="specifications">
+              <h2 id="specifications" className="display text-2xl">
+                Highlights and specifications
+              </h2>
+              <dl className="mt-4 grid gap-x-10 sm:grid-cols-2">
+                {details.map(([label, value]) => (
+                  <div key={label} className="border-line flex justify-between gap-4 border-b py-3">
+                    <dt className="text-muted">{label}</dt>
+                    <dd className="text-right font-medium tabular-nums">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
+
+          {property.deliveries.length > 0 && (
+            <section aria-labelledby="delivered">
+              <h2 id="delivered" className="display text-2xl">
+                Delivered here
+              </h2>
+              <ul className="mt-4 flex flex-col gap-3">
+                {property.deliveries.map((delivery) => (
+                  <li key={delivery.id} className="border-line bg-sand rounded-2xl border p-5">
+                    <p className="font-semibold tabular-nums">
+                      {DELIVERY_OUTCOME_LABELS[delivery.outcome]} · {formatSqft(delivery.areaSqft)}{" "}
+                      · {formatMonth(delivery.completedOn)}
+                    </p>
+                    {delivery.headline && <p className="text-muted mt-1">{delivery.headline}</p>}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {property.coordinates && (
+            <a
+              href={`https://www.google.com/maps/search/?api=1&query=${property.coordinates.latitude},${property.coordinates.longitude}`}
+              target="_blank"
+              rel="noreferrer"
+              className="btn btn-quiet self-start"
+            >
+              <MapPinIcon className="size-4" />
+              <span>Open location in Google Maps</span>
+            </a>
+          )}
         </div>
 
-        <a
-          href="#enquire"
-          className="btn btn-primary fixed inset-x-4 bottom-4 z-30 shadow-lg lg:hidden"
-        >
+        <aside id="enquire" className="lg:sticky lg:top-24 lg:self-start">
+          <div className="panel bg-sand">
+            <h2 className="display text-xl">{propertyCopy.enquiryTitle(property.name)}</h2>
+            <p className="text-muted mt-2 text-sm">{propertyCopy.enquiryLine}</p>
+            <div className="mt-4">
+              <EnquiryForm
+                propertySlug={property.slug}
+                offerings={open.map((o) => [o.id, `${o.unitLabel} (${o.kind})`] as const)}
+              />
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      {/* Sticky mobile broker action bar */}
+      <div className="border-line bg-paper fixed inset-x-0 bottom-0 z-30 flex items-center gap-2 border-t px-4 py-2.5 shadow-lg lg:hidden">
+        {phone && (
+          <a href={`tel:${phone.replace(/\s+/g, "")}`} className="btn btn-quiet flex-1">
+            Call
+          </a>
+        )}
+        {waHref && (
+          <a href={waHref} target="_blank" rel="noreferrer" className="btn btn-quiet flex-1">
+            WhatsApp
+          </a>
+        )}
+        <a href="#enquire" className="btn btn-primary flex-[1.3]">
           Enquire
         </a>
-      </main>
-    </>
+      </div>
+    </main>
   );
 }

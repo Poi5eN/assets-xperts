@@ -28,6 +28,8 @@ export const propertyInput = z
     yearBuilt: optionalInt(1850, thisYear + 10),
     floors: optionalInt(1, 200),
     isFeatured: checkbox,
+    preLeased: checkbox,
+    publicTenantSummary: optionalText(200),
   })
   .refine((v) => (v.latitude === null) === (v.longitude === null), {
     path: ["longitude"],
@@ -70,10 +72,13 @@ export const offeringInput = z
 export type OfferingInput = z.output<typeof offeringInput>;
 
 export const deliveryInput = z.object({
-  outcome: z.enum(["leased", "sold"]),
+  outcome: z.enum(["leased", "sold", "asset_managed", "interiors"]),
   completedOn: z.iso.date("Enter the completion date."),
   areaSqft: z.coerce.number().int("Enter a whole number.").min(1, "Enter the area.").max(maxArea),
   headline: optionalText(160),
+  mediaId: z
+    .preprocess((v) => (v === "" || v === undefined ? null : v), z.uuid().nullable())
+    .default(null),
   isPublic: checkbox,
 });
 
@@ -127,6 +132,7 @@ export const sectionFilters = z.object({
   city: lenient(z.string().regex(/^[a-z0-9-]{1,80}$/)),
   type: lenient(z.string().regex(/^[a-z0-9-]{1,80}$/)),
   minArea: lenient(z.coerce.number().int().positive().max(maxArea)),
+  outcome: lenient(z.enum(["leased", "sold", "asset_managed", "interiors"])),
   page: lenient(z.coerce.number().int().min(1).max(1000)),
 });
 

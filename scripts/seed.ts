@@ -1,87 +1,42 @@
 /**
- * Loads clearly fictional demo content so the interface can be reviewed before real data
- * arrives. Images are generated illustrations, not photographs of real buildings.
- * Safe to re-run: it does nothing once any property exists.
+ * Loads clearly labelled sample data (real commercial photography from local curated
+ * Unsplash assets + demo listings/insights/FAQs) so the site can be reviewed before live
+ * inventory is added. Never runs in production.
  */
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
+import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import sharp from "sharp";
 
 import * as schema from "../src/db/schema";
 import { ownerAgreements } from "../src/db/schema/private";
+import { reindexPublicKnowledge } from "../src/modules/assistant/indexer-core";
 
 const { DATABASE_URL, MEDIA_DIR = "./storage" } = process.env;
 if (!DATABASE_URL) throw new Error("DATABASE_URL is not set");
 if (process.env.NODE_ENV === "production") throw new Error("Demo data must not run in production.");
 
-/** Deterministic pseudo-random numbers, so every machine gets the same pictures. */
-function random(seed: number) {
-  return () => (seed = (seed * 48271) % 2147483647) / 2147483647;
-}
+const PHOTO_DIR = path.resolve(process.cwd(), "public/images/commercial");
 
-function illustration(seed: number, variant: number): string {
-  const next = random(seed * 97 + variant * 13 + 1);
-  const skies = [
-    ["#0b2a3f", "#d98a5b"],
-    ["#06222a", "#4f9c98"],
-    ["#1b2442", "#c27c8e"],
-    ["#0f3b4a", "#e3b778"],
-  ];
-  const [top, bottom] = skies[(seed + variant) % skies.length]!;
-  const W = 2400;
-  const H = 1600;
-  const parts: string[] = [];
-  for (let i = 0; i < 9; i += 1) {
-    const w = 180 + next() * 260;
-    const h = 250 + next() * 520;
-    parts.push(
-      `<rect x="${i * 290 - 80}" y="${H - 160 - h}" width="${w}" height="${h}" fill="#102f36" opacity="0.55"/>`,
-    );
-  }
-  const width = 900 + next() * 500;
-  const height = 900 + next() * 380;
-  const x = (W - width) / 2 + (variant - 1) * 160;
-  const y = H - 150 - height;
-  parts.push(`<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="#0a2025"/>`);
-  parts.push(
-    `<rect x="${x + width * 0.62}" y="${y - 90}" width="${width * 0.28}" height="90" fill="#0d2a30"/>`,
-  );
-  const columns = 8 + Math.floor(next() * 6);
-  const rows = 10 + Math.floor(next() * 6);
-  const cw = (width - 60) / columns;
-  const rh = (height - 80) / rows;
-  for (let r = 0; r < rows; r += 1) {
-    for (let c = 0; c < columns; c += 1) {
-      const lit = next();
-      const fill = lit > 0.74 ? "#f4b860" : lit > 0.6 ? "#ffe1ad" : "#1d4a52";
-      parts.push(
-        `<rect x="${x + 36 + c * cw}" y="${y + 36 + r * rh}" width="${cw - 12}" height="${rh - 22}" fill="${fill}" opacity="${lit > 0.6 ? 0.92 : 0.75}"/>`,
-      );
-    }
-    parts.push(
-      `<rect x="${x - 14}" y="${y + 24 + (r + 1) * rh}" width="${width + 28}" height="6" fill="#17383f"/>`,
-    );
-  }
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
-    <defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/>
-    </linearGradient></defs>
-    <rect width="${W}" height="${H}" fill="url(#s)"/>
-    ${parts.join("")}
-    <rect y="${H - 150}" width="${W}" height="150" fill="#06161a"/>
-  </svg>`;
+async function loadCommercialPhoto(filename: string): Promise<Buffer> {
+  const filePath = path.join(PHOTO_DIR, filename);
+  const raw = await readFile(filePath);
+  return sharp(raw)
+    .resize(2400, 1600, { fit: "cover", position: "attention" })
+    .jpeg({ quality: 88, mozjpeg: true })
+    .toBuffer();
 }
 
 const sql = postgres(DATABASE_URL, { max: 1, onnotice: () => {} });
 const db = drizzle(sql, { schema, casing: "snake_case" });
 
 try {
-  if (await db.$count(schema.properties)) {
-    console.log("Properties already exist; nothing seeded.");
-  } else {
+  const existingProperties = await db.select().from(schema.properties);
+
+  if (existingProperties.length === 0) {
     await db.transaction(async (tx) => {
       const types = await tx
         .insert(schema.propertyTypes)
@@ -139,6 +94,9 @@ try {
         market: number;
         type: number;
         floors: number;
+        preLeased?: boolean;
+        publicTenantSummary?: string;
+        photos: [string, string, string];
         offers: {
           kind: "lease" | "sale";
           unit: string;
@@ -147,14 +105,21 @@ try {
           basis?: "per_sqft_month" | "total";
           show?: boolean;
         }[];
-        delivered?: { outcome: "leased" | "sold"; on: string; area: number };
+        delivered?: {
+          outcome: "leased" | "sold" | "asset_managed" | "interiors";
+          on: string;
+          area: number;
+          headline: string;
+        };
       };
+
       const demos: Demo[] = [
         {
           name: "Sample Tower Alpha",
           market: 0,
           type: 0,
           floors: 12,
+          photos: ["hero-tower.jpg", "lobby-glass.jpg", "office-interior-1.jpg"],
           offers: [
             {
               kind: "lease",
@@ -172,6 +137,7 @@ try {
           market: 1,
           type: 0,
           floors: 5,
+          photos: ["campus-building.jpg", "office-interior-2.jpg", "meeting-room.jpg"],
           offers: [{ kind: "lease", unit: "Ground floor", area: 5200 }],
         },
         {
@@ -179,6 +145,7 @@ try {
           market: 2,
           type: 3,
           floors: 8,
+          photos: ["lobby-glass.jpg", "workspace-design.jpg", "exec-lounge.jpg"],
           offers: [{ kind: "lease", unit: "2nd floor", area: 9000 }],
         },
         {
@@ -186,6 +153,9 @@ try {
           market: 0,
           type: 3,
           floors: 7,
+          preLeased: true,
+          publicTenantSummary: "Pre-leased to an enterprise technology services occupier",
+          photos: ["campus-building.jpg", "exec-lounge.jpg", "lobby-glass.jpg"],
           offers: [
             {
               kind: "sale",
@@ -202,6 +172,9 @@ try {
           market: 1,
           type: 2,
           floors: 2,
+          preLeased: true,
+          publicTenantSummary: "Pre-leased Grade-A urban logistics and distribution facility",
+          photos: ["warehouse-park.jpg", "campus-building.jpg", "office-interior-1.jpg"],
           offers: [{ kind: "sale", unit: "Entire unit", area: 22000 }],
         },
         {
@@ -209,16 +182,58 @@ try {
           market: 2,
           type: 0,
           floors: 10,
+          photos: ["office-interior-1.jpg", "hero-tower.jpg", "meeting-room.jpg"],
           offers: [],
-          delivered: { outcome: "leased", on: "2026-03-14", area: 31000 },
+          delivered: {
+            outcome: "leased",
+            on: "2026-03-14",
+            area: 31000,
+            headline: "Full-wing institutional lease executed with broker channel partners.",
+          },
         },
         {
           name: "Sample Corner Arcade",
           market: 0,
           type: 1,
           floors: 3,
+          photos: ["retail-facade.jpg", "lobby-glass.jpg", "exec-lounge.jpg"],
           offers: [],
-          delivered: { outcome: "sold", on: "2025-11-02", area: 12500 },
+          delivered: {
+            outcome: "sold",
+            on: "2025-11-02",
+            area: 12500,
+            headline:
+              "Structured pre-leased high-street retail asset transferred to family office.",
+          },
+        },
+        {
+          name: "Sample Business Square",
+          market: 1,
+          type: 0,
+          floors: 6,
+          photos: ["hero-tower.jpg", "office-interior-2.jpg", "campus-building.jpg"],
+          offers: [],
+          delivered: {
+            outcome: "asset_managed",
+            on: "2026-07-18",
+            area: 28000,
+            headline:
+              "Ongoing facility upgrade, CAM governance, and multi-tenant lease administration.",
+          },
+        },
+        {
+          name: "Sample Studio Floor",
+          market: 2,
+          type: 0,
+          floors: 4,
+          photos: ["workspace-design.jpg", "meeting-room.jpg", "exec-lounge.jpg"],
+          offers: [],
+          delivered: {
+            outcome: "interiors",
+            on: "2026-09-05",
+            area: 9500,
+            headline: "Turnkey design-and-build workspace fit-out completed in 9 weeks.",
+          },
         },
       ];
 
@@ -230,21 +245,24 @@ try {
             slug: demo.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
             propertyTypeId: types[demo.type]!.id,
             locationId: markets[demo.market]!.id,
-            summary: "Demonstration listing with invented details, for design review only.",
+            summary:
+              "Sample commercial mandate prepared for design and platform review. Replace with verified building specifications before launch.",
             description:
-              "Replace this with the real description: access and frontage, floor efficiency, building services, current fit-out and what has recently been improved.",
+              "Direct commercial asset managed by Assets Xperts across leasing preparedness, MEP readiness, broker walk-throughs, and long-term occupier upkeep. Replace this sample narrative in /admin/properties.",
             totalAreaSqft:
               Math.max(...demo.offers.map((o) => o.area), demo.delivered?.area ?? 0) * 2,
-            yearBuilt: 2012 + index,
+            yearBuilt: 2016 + (index % 8),
             floors: demo.floors,
             attributes: {
-              parking_spaces: 40 + index * 12,
+              parking_spaces: 45 + index * 14,
               power_backup: true,
-              fit_out: "Warm shell",
+              fit_out: demo.delivered?.outcome === "interiors" ? "Plug and play" : "Warm shell",
             },
             publishStatus: "published",
-            publishedAt: new Date(Date.UTC(2026, 9, 20 - index)),
+            publishedAt: new Date(Date.UTC(2026, 10, 25 - index)),
             isFeatured: index === 0,
+            preLeased: demo.preLeased ?? false,
+            publicTenantSummary: demo.publicTenantSummary ?? null,
           })
           .returning();
         await tx.insert(ownerAgreements).values({ propertyId: property!.id, basis: "owned" });
@@ -265,23 +283,18 @@ try {
             outcome: demo.delivered.outcome,
             completedOn: demo.delivered.on,
             areaSqft: demo.delivered.area,
-            headline: "Invented example of completed work.",
+            headline: demo.delivered.headline,
           });
         }
-        for (let variant = 0; variant < 3; variant += 1) {
+        for (const [variant, photoFile] of demo.photos.entries()) {
           const key = `properties/${property!.id}/demo-${variant}.jpg`;
           const target = path.join(MEDIA_DIR, key);
           await mkdir(path.dirname(target), { recursive: true });
-          await writeFile(
-            target,
-            await sharp(Buffer.from(illustration(index + 1, variant)))
-              .jpeg({ quality: 86 })
-              .toBuffer(),
-          );
+          await writeFile(target, await loadCommercialPhoto(photoFile));
           await tx.insert(schema.propertyMedia).values({
             propertyId: property!.id,
             storageKey: key,
-            alt: `Illustration of ${demo.name}, view ${variant + 1} (not a photograph)`,
+            alt: `Sample commercial property photo of ${demo.name}, view ${variant + 1}`,
             width: 2400,
             height: 1600,
             sortOrder: variant + 1,
@@ -290,8 +303,80 @@ try {
         }
       }
     });
-    console.log("Demo data loaded.");
+    console.log("Demo properties loaded with commercial photography.");
+  } else {
+    // Refresh existing demo property media on disk with crisp commercial photos
+    const fallbackCycle = [
+      "hero-tower.jpg",
+      "office-interior-1.jpg",
+      "campus-building.jpg",
+      "lobby-glass.jpg",
+      "warehouse-park.jpg",
+      "workspace-design.jpg",
+      "retail-facade.jpg",
+      "meeting-room.jpg",
+      "exec-lounge.jpg",
+    ];
+    for (const [pIdx, prop] of existingProperties.entries()) {
+      const media = await db
+        .select()
+        .from(schema.propertyMedia)
+        .where(eq(schema.propertyMedia.propertyId, prop.id));
+      for (const [mIdx, item] of media.entries()) {
+        if (!item.storageKey.includes("/demo-")) continue;
+        const file = fallbackCycle[(pIdx + mIdx) % fallbackCycle.length]!;
+        const target = path.join(MEDIA_DIR, item.storageKey);
+        await mkdir(path.dirname(target), { recursive: true });
+        await writeFile(target, await loadCommercialPhoto(file));
+      }
+    }
+    console.log("Refreshed demo property photography.");
   }
+
+  // Seed sample commercial real estate news briefs if none exist yet
+  if ((await db.$count(schema.newsItems)) === 0) {
+    const now = Date.now();
+    await db.insert(schema.newsItems).values([
+      {
+        sourceName: "Sample Desk Brief",
+        originalUrl: "https://example.com/ncr-grade-a-office-demand",
+        headline: "Delhi NCR Grade-A office leasing holds steady across Gurugram corridors",
+        sourcePublishedAt: new Date(now - 3 * 60 * 60 * 1000),
+        summary:
+          "Sample brief: Technology and global capability centres continue absorbing warm-shell floor plates along Golf Course Extension Road and NH-48.",
+        status: "published",
+        relevanceScore: 85,
+        publishedAt: new Date(now - 2 * 60 * 60 * 1000),
+      },
+      {
+        sourceName: "Sample Desk Brief",
+        originalUrl: "https://example.com/pre-leased-commercial-yields",
+        headline: "Institutional buyers favour pre-leased commercial floors with locked tenures",
+        sourcePublishedAt: new Date(now - 6 * 60 * 60 * 1000),
+        summary:
+          "Sample brief: Family offices and private investors prioritise stabilized commercial assets carrying documented institutional covenants and active asset management.",
+        status: "published",
+        relevanceScore: 82,
+        publishedAt: new Date(now - 5 * 60 * 60 * 1000),
+      },
+      {
+        sourceName: "Sample Desk Brief",
+        originalUrl: "https://example.com/noida-fit-out-turnaround",
+        headline: "Mid-size occupiers seek integrated interiors alongside flexible floor leases",
+        sourcePublishedAt: new Date(now - 10 * 60 * 60 * 1000),
+        summary:
+          "Sample brief: Growing enterprises in Noida and Gurugram prefer single-point asset managers delivering both space readiness and turnkey workspace build-outs.",
+        status: "published",
+        relevanceScore: 78,
+        publishedAt: new Date(now - 9 * 60 * 60 * 1000),
+      },
+    ]);
+    console.log("Sample insights briefs loaded.");
+  }
+
+  // Index public knowledge into pgvector for the AI assistant
+  await reindexPublicKnowledge(db);
+  console.log("Public knowledge reindexed into pgvector.");
 } finally {
   await sql.end();
 }

@@ -27,7 +27,7 @@ export default async function Enquiries({ searchParams }: PageProps<"/admin/enqu
             key={value ?? "all"}
             href={value ? `/admin/enquiries?status=${value}` : "/admin/enquiries"}
             aria-current={status === value ? "page" : undefined}
-            className="btn btn-quiet aria-[current=page]:bg-deep py-1.5 aria-[current=page]:text-white"
+            className="btn btn-quiet aria-[current=page]:bg-teal py-1.5 aria-[current=page]:text-white"
           >
             {value ? titleCase(value) : "All"}
           </Link>

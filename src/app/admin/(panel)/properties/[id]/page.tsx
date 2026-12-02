@@ -37,6 +37,7 @@ export default async function EditProperty({ params }: PageProps<"/admin/propert
             deliveries={data.deliveries}
             today={data.today}
             canRemove={canDelete}
+            media={data.media}
           />
           {can(actor, "agreement:manage") && (
             <AgreementPanel propertyId={property.id} agreement={data.agreement} />

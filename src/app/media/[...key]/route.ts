@@ -6,8 +6,10 @@ export async function GET(_request: Request, { params }: RouteContext<"/media/[.
   return new Response(new Uint8Array(media.file), {
     headers: {
       "Content-Type": "image/jpeg",
-      // Short for public files so that unpublishing takes effect quickly.
-      "Cache-Control": media.isPublic ? "public, max-age=3600" : "private, no-store",
+      // Edge-cache public images cleanly while still allowing unpublish invalidation within 1h.
+      "Cache-Control": media.isPublic
+        ? "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800"
+        : "private, no-store",
     },
   });
 }

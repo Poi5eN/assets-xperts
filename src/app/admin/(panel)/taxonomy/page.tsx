@@ -25,7 +25,11 @@ export default async function Taxonomy() {
   return (
     <>
       <h1 className="display text-3xl">Lists and fields</h1>
-      <p className="text-muted mt-2">Add new options here. No code change is needed.</p>
+      <p className="text-muted mt-2 max-w-2xl text-sm">
+        Manage the dropdown options and building specification fields used across the Add/Edit
+        Property forms (Property types, Cities &amp; Micro-markets, and technical specs like parking
+        or floor plate). Changes appear immediately across the admin and public filters.
+      </p>
       <div className="mt-6 grid gap-5 lg:grid-cols-3">
         {columns.map((column) => (
           <section key={column.entry} className="panel">

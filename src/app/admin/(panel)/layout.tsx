@@ -10,6 +10,9 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     ["/admin", "Dashboard", true],
     ["/admin/properties", "Properties", true],
     ["/admin/enquiries", "Enquiries", true],
+    ["/admin/insights", "Insights", can(actor, "news:manage")],
+    ["/admin/assistant", "Assistant", can(actor, "assistant:docs")],
+    ["/admin/updates", "Updates", can(actor, "broadcast:send")],
     ["/admin/taxonomy", "Lists and fields", can(actor, "taxonomy:manage")],
     ["/admin/users", "Users", can(actor, "user:manage")],
   ] as const;
@@ -21,11 +24,11 @@ export default async function PanelLayout({ children }: { children: React.ReactN
             {links
               .filter(([, , allowed]) => allowed)
               .map(([href, label]) => (
-                <Link key={href} href={href} className="hover:text-lamp">
+                <Link key={href} href={href} className="hover:text-stone">
                   {label}
                 </Link>
               ))}
-            <Link href="/" className="hover:text-lamp text-white/70">
+            <Link href="/" className="hover:text-stone text-white/75">
               View site
             </Link>
           </nav>

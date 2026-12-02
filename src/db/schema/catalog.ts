@@ -35,7 +35,12 @@ export const priceBasis = pgEnum("price_basis", [
   "per_sqft",
   "total",
 ]);
-export const deliveryOutcome = pgEnum("delivery_outcome", ["leased", "sold"]);
+export const deliveryOutcome = pgEnum("delivery_outcome", [
+  "leased",
+  "sold",
+  "asset_managed",
+  "interiors",
+]);
 
 /* Lookup tables rather than enums: the business adds these without a deployment. */
 
@@ -115,6 +120,10 @@ export const properties = pgTable(
      */
     listingValidUntil: date({ mode: "string" }),
     isFeatured: boolean().notNull().default(false),
+    /** Sale offerings may publish only when the asset is already leased and income-producing. */
+    preLeased: boolean().notNull().default(false),
+    /** Optional public tenant description (e.g. "Multinational technology occupier"); never confidential identity without consent. */
+    publicTenantSummary: text(),
     /** Optimistic concurrency token for admin edits. */
     version: integer().notNull().default(1),
     createdBy: uuid().references(() => users.id, { onDelete: "set null" }),
@@ -187,6 +196,7 @@ export const deliveries = pgTable(
     completedOn: date({ mode: "string" }).notNull(),
     areaSqft: integer().notNull(),
     headline: text(),
+    mediaId: uuid().references((): AnyPgColumn => propertyMedia.id, { onDelete: "set null" }),
     isPublic: boolean().notNull().default(true),
     createdAt: createdAt(),
   },

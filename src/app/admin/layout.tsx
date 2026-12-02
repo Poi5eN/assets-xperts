@@ -6,5 +6,5 @@ export const metadata: Metadata = {
 };
 
 export default function AdminRoot({ children }: LayoutProps<"/admin">) {
-  return <div className="bg-mist min-h-dvh">{children}</div>;
+  return <div className="bg-sand min-h-dvh">{children}</div>;
 }
