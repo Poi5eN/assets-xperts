@@ -31,9 +31,7 @@ export function SiteFooter() {
           </div>
 
           <nav aria-label="Explore" className="flex flex-col gap-2.5 text-sm">
-            <h2 className="text-xs font-semibold tracking-wider text-white/60 uppercase">
-              Explore
-            </h2>
+            <h2 className="text-sm font-semibold text-white/65">Explore</h2>
             {footerColumns.explore.map((item) => (
               <Link
                 key={item.href}
@@ -46,9 +44,7 @@ export function SiteFooter() {
           </nav>
 
           <nav aria-label="Company" className="flex flex-col gap-2.5 text-sm">
-            <h2 className="text-xs font-semibold tracking-wider text-white/60 uppercase">
-              Company
-            </h2>
+            <h2 className="text-sm font-semibold text-white/65">Company</h2>
             {footerColumns.company.map((item) => (
               <Link
                 key={item.href}
@@ -61,9 +57,7 @@ export function SiteFooter() {
           </nav>
 
           <div className="flex flex-col gap-2.5 text-sm">
-            <h2 className="text-xs font-semibold tracking-wider text-white/60 uppercase">
-              Reach us
-            </h2>
+            <h2 className="text-sm font-semibold text-white/65">Reach us</h2>
             <p className="text-white/80">{site.region}</p>
             {phone && (
               <a
@@ -93,9 +87,9 @@ export function SiteFooter() {
         <div className="border-t border-white/10">
           <div className="shell flex flex-wrap items-center justify-between gap-4 py-5 text-xs text-white/65">
             <p>
-              © {new Date().getUTCFullYear()} {site.name}. All rights reserved.
+              © {new Date().getUTCFullYear()} {site.name}
             </p>
-            <p>Commercial property only · Owned and MOU-managed assets</p>
+            <p>Commercial property only. Owned and MOU-managed assets.</p>
           </div>
         </div>
       </footer>

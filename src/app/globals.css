@@ -1,27 +1,31 @@
+/* Hallmark · direction: warm architectural paper & sand + Assets Xperts teal · redesign: full */
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V4 · weakest: V, shared too much rounded-2xl SaaS card scaffolding; rebuilt with architectural split hero, hairline ledgers, and sharp framing */
 @import "tailwindcss";
 @import "@fontsource-variable/outfit";
 @import "@fontsource-variable/plus-jakarta-sans";
 
-/* Design tokens from DESIGN.md — warm paper/sand surfaces paired with logo teal. */
+/* Design tokens from DESIGN.md — OKLCH warm architectural paper/sand surfaces paired with logo teal. */
 @theme {
   --font-display:
     "Outfit Variable", "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
-  --color-paper: #ffffff;
-  --color-sand: #f4f0ea;
-  --color-stone: #e6dccd;
-  --color-ink: #1a1a1a;
-  --color-muted: #5b5b5b;
-  --color-line: #e4e0d8;
-  --color-teal: #0f766e;
-  --color-teal-dark: #0a534d;
-  --color-danger: #a62b1f;
+  --color-paper: oklch(0.988 0.005 78);
+  --color-sand: oklch(0.946 0.012 78);
+  --color-stone: oklch(0.892 0.024 75);
+  --color-ink: oklch(0.205 0.006 75);
+  --color-muted: oklch(0.465 0.008 75);
+  --color-line: oklch(0.885 0.012 78);
+  --color-teal: oklch(0.495 0.096 183);
+  --color-teal-dark: oklch(0.395 0.078 183);
+  --color-danger: oklch(0.449 0.156 26);
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
     scrollbar-color: var(--color-stone) transparent;
+    overflow-x: clip;
   }
   body {
     @apply bg-paper font-sans text-ink text-base antialiased;
@@ -31,12 +35,14 @@
   h2,
   h3 {
     text-wrap: balance;
+    overflow-wrap: break-word;
+    min-width: 0;
   }
   p {
     text-wrap: pretty;
   }
   ::selection {
-    background-color: color-mix(in srgb, var(--color-teal) 18%, transparent);
+    background-color: color-mix(in oklch, var(--color-teal) 18%, transparent);
     color: var(--color-ink);
   }
   :focus-visible {
@@ -49,8 +55,8 @@
 @utility display {
   font-family: var(--font-display);
   font-weight: 300;
-  letter-spacing: -0.025em;
-  line-height: 1.06;
+  letter-spacing: -0.03em;
+  line-height: 1.04;
 }
 
 @utility shell {
@@ -58,23 +64,23 @@
 }
 
 @utility btn {
-  @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold tracking-[-0.01em] transition-all duration-200 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60;
+  @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-md px-5 py-2.5 text-sm font-semibold tracking-[-0.01em] transition-[background-color,border-color,color,box-shadow,transform] duration-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-55;
 }
 @utility btn-primary {
-  @apply bg-teal hover:bg-teal-dark text-white shadow-sm hover:shadow-md;
+  @apply bg-teal hover:bg-teal-dark text-white;
 }
 @utility btn-dark {
-  @apply bg-ink hover:bg-teal text-white shadow-sm hover:shadow-md;
+  @apply bg-ink hover:bg-teal text-white;
 }
 @utility btn-quiet {
-  @apply border-line text-ink hover:border-stone hover:bg-sand border bg-paper shadow-2xs;
+  @apply border-line text-ink hover:border-ink/40 hover:bg-sand border bg-paper;
 }
 @utility btn-pill {
-  @apply bg-stone text-ink hover:bg-ink inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-5 py-2 text-sm font-semibold tracking-[-0.01em] transition-all duration-200 hover:text-white active:scale-[0.98];
+  @apply bg-stone text-ink hover:bg-ink inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold tracking-[-0.01em] transition-[background-color,color,transform] duration-200 hover:text-white active:scale-[0.98];
 }
 
 @utility field {
-  @apply border-line text-ink bg-paper aria-invalid:border-danger mt-1 block min-h-11 w-full rounded-lg border px-3.5 py-2.5 text-base transition-colors sm:text-sm;
+  @apply border-line text-ink bg-paper aria-invalid:border-danger mt-1 block min-h-11 w-full rounded-md border px-3.5 py-2.5 text-base transition-colors sm:text-sm;
 }
 
 select.field {
@@ -96,18 +102,18 @@ select.field::picker-icon {
 }
 
 @utility panel {
-  @apply border-line bg-paper rounded-2xl border p-6 shadow-sm;
+  @apply border-line bg-paper rounded-lg border p-6;
 }
 
-/* Interactive card: keeps layout grounded while inner media/arrow respond smoothly */
+/* Interactive card: crisp hairline frame that responds without heavy shadow bloat */
 @utility card-interactive {
-  @apply border-line bg-paper rounded-2xl border shadow-sm transition-all duration-300 hover:border-stone hover:shadow-md;
+  @apply border-line bg-paper hover:border-ink/35 rounded-lg border transition-[border-color,background-color] duration-200;
 }
 
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(1rem);
+    transform: translateY(0.75rem);
   }
   to {
     opacity: 1;
@@ -115,20 +121,20 @@ select.field::picker-icon {
   }
 }
 
-/* Progressive scroll reveal — content stays visible when animations are disabled or before JS */
+/* Progressive scroll reveal — visible by default; subtle settle only when hydrated */
 [data-reveal] {
   transition:
-    opacity 550ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 550ms cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 450ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 450ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .rise {
-    animation: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: rise 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
-  [data-reveal="hidden"] {
-    opacity: 0;
-    transform: translateY(16px);
+  [data-reveal="armed"] {
+    opacity: 0.01;
+    transform: translateY(12px);
   }
   [data-reveal="visible"] {
     opacity: 1;

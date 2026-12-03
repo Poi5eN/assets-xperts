@@ -41,7 +41,7 @@ export function AvailableTabs({
                 role="tab"
                 aria-selected={tab === "lease"}
                 onClick={() => setTab("lease")}
-                className={`min-h-10 cursor-pointer rounded-full px-4 py-1.5 text-sm font-semibold transition-all duration-200 ${
+                className={`min-h-10 cursor-pointer rounded-full px-4 py-1.5 text-sm font-semibold transition-[background-color,color,box-shadow] duration-200 ${
                   tab === "lease" ? "bg-teal text-white shadow-xs" : "text-ink hover:bg-stone/60"
                 }`}
               >
@@ -54,7 +54,7 @@ export function AvailableTabs({
                 role="tab"
                 aria-selected={tab === "sale"}
                 onClick={() => setTab("sale")}
-                className={`min-h-10 cursor-pointer rounded-full px-4 py-1.5 text-sm font-semibold transition-all duration-200 ${
+                className={`min-h-10 cursor-pointer rounded-full px-4 py-1.5 text-sm font-semibold transition-[background-color,color,box-shadow] duration-200 ${
                   tab === "sale" ? "bg-teal text-white shadow-xs" : "text-ink hover:bg-stone/60"
                 }`}
               >

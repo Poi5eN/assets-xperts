@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { SubscribeForm } from "@/components/news/subscribe-form";
+import { ArrowRightIcon } from "@/components/ui/icons";
 import { InsightsGridSkeleton } from "@/components/ui/loading";
 import { formatTimeAgo } from "@/modules/news/domain";
 import { publicInsights } from "@/modules/news/page-data";
@@ -70,9 +71,10 @@ async function InsightsFeedBody() {
                     href={item.originalUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-teal hover:text-teal-dark inline-flex items-center gap-1 text-sm font-semibold underline underline-offset-4"
+                    className="text-teal hover:text-teal-dark group inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4"
                   >
-                    Read at {item.sourceName} ↗
+                    <span>Read at {item.sourceName}</span>
+                    <ArrowRightIcon className="size-3.5 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5" />
                   </a>
                 </li>
               ))}

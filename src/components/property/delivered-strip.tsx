@@ -125,9 +125,10 @@ export function DeliveredStrip({ items }: { items: Card[] }) {
                     <p className="text-muted text-xs">{item.place}</p>
                     <h3 className="mt-1 text-lg font-semibold">{item.name}</h3>
                   </div>
-                  <p className="text-muted text-sm tabular-nums">
-                    {item.areaLabel} · {item.detail}
-                  </p>
+                  <div className="text-muted flex items-center justify-between gap-3 text-sm tabular-nums">
+                    <span>{item.areaLabel}</span>
+                    <span>{item.detail}</span>
+                  </div>
                 </div>
               </button>
             </li>

@@ -174,7 +174,7 @@ export default async function PropertyPage({ params }: Props) {
                       <p className="font-semibold">{offering.unitLabel}</p>
                       <p className="text-muted text-sm">
                         For {offering.kind}
-                        {offering.status === "under_offer" ? " · Under offer" : ""}
+                        {offering.status === "under_offer" ? ", under offer" : ""}
                       </p>
                     </div>
                     <div>
@@ -239,10 +239,10 @@ export default async function PropertyPage({ params }: Props) {
               </h2>
               <ul className="mt-4 flex flex-col gap-3">
                 {property.deliveries.map((delivery) => (
-                  <li key={delivery.id} className="border-line bg-sand rounded-2xl border p-5">
+                  <li key={delivery.id} className="border-line bg-sand rounded-lg border p-5">
                     <p className="font-semibold tabular-nums">
-                      {DELIVERY_OUTCOME_LABELS[delivery.outcome]} · {formatSqft(delivery.areaSqft)}{" "}
-                      · {formatMonth(delivery.completedOn)}
+                      {DELIVERY_OUTCOME_LABELS[delivery.outcome]}, {formatSqft(delivery.areaSqft)},{" "}
+                      {formatMonth(delivery.completedOn)}
                     </p>
                     {delivery.headline && <p className="text-muted mt-1">{delivery.headline}</p>}
                   </li>
@@ -256,7 +256,7 @@ export default async function PropertyPage({ params }: Props) {
               href={`https://www.google.com/maps/search/?api=1&query=${property.coordinates.latitude},${property.coordinates.longitude}`}
               target="_blank"
               rel="noreferrer"
-              className="btn btn-quiet self-start"
+              className="btn btn-quiet self-start whitespace-nowrap"
             >
               <MapPinIcon className="size-4" />
               <span>Open location in Google Maps</span>

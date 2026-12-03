@@ -19,9 +19,10 @@ export function ValuePillars() {
   const [activeIndex, setActiveIndex] = useState(0);
   const items = homeCopy.pillars.items;
   const active = items[activeIndex] ?? items[0]!;
+  const ActiveIcon = PILLAR_ICONS[activeIndex] ?? BuildingIcon;
 
   return (
-    <section className="shell py-10 lg:py-14" aria-labelledby="pillars-h">
+    <section className="shell py-12 lg:py-16" aria-labelledby="pillars-h">
       <SectionHeader
         id="pillars-h"
         title={homeCopy.pillars.title}
@@ -29,55 +30,66 @@ export function ValuePillars() {
         subtitle={homeCopy.pillars.subtitle}
       />
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" role="tablist">
-        {items.map((item, idx) => {
-          const Icon = PILLAR_ICONS[idx] ?? BuildingIcon;
-          const isSelected = idx === activeIndex;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={isSelected}
-              onClick={() => setActiveIndex(idx)}
-              className={`group flex min-h-28 cursor-pointer flex-col justify-between rounded-2xl border p-4 text-left transition-all duration-200 ${
-                isSelected
-                  ? "border-teal bg-sand shadow-sm ring-1 ring-teal/20"
-                  : "border-line bg-paper hover:border-stone hover:bg-sand/50 shadow-2xs"
-              }`}
-            >
-              <div className="flex items-center justify-between gap-3">
-                <span
-                  className={`inline-flex size-10 items-center justify-center rounded-xl transition-colors ${
-                    isSelected ? "bg-teal text-white" : "bg-sand text-teal group-hover:bg-stone/70"
+      <div className="mt-8 grid items-stretch gap-6 lg:grid-cols-12">
+        <div
+          className="border-line divide-line divide-y border-y lg:col-span-5"
+          role="tablist"
+          aria-orientation="vertical"
+        >
+          {items.map((item, idx) => {
+            const isSelected = idx === activeIndex;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => setActiveIndex(idx)}
+                className={`group flex w-full cursor-pointer items-center justify-between gap-4 px-4 py-4 text-left transition-[background-color,color] duration-200 sm:px-5 ${
+                  isSelected ? "bg-sand text-ink" : "hover:bg-sand/50 text-ink"
+                }`}
+              >
+                <div className="min-w-0">
+                  <h3
+                    className={`text-base font-semibold leading-snug transition-colors ${
+                      isSelected ? "text-teal" : "group-hover:text-teal"
+                    }`}
+                  >
+                    {item.title}
+                  </h3>
+                  <p className="text-muted mt-1 text-sm leading-relaxed">{item.short}</p>
+                </div>
+                <ArrowRightIcon
+                  className={`size-4 shrink-0 transition-transform duration-200 ${
+                    isSelected
+                      ? "text-teal translate-x-0.5"
+                      : "text-muted/60 group-hover:text-teal motion-safe:group-hover:translate-x-0.5"
                   }`}
-                >
-                  <Icon className="size-5" />
-                </span>
-                <span className="text-muted text-xs font-semibold tabular-nums">0{idx + 1}</span>
-              </div>
-              <div className="mt-4">
-                <h3 className="text-base font-semibold leading-snug">{item.title}</h3>
-                <p className="text-muted mt-1 text-sm leading-relaxed">{item.short}</p>
-              </div>
-            </button>
-          );
-        })}
-      </div>
-
-      <div
-        role="tabpanel"
-        key={active.id}
-        className="border-line bg-sand rise mt-4 flex flex-col items-start justify-between gap-4 rounded-2xl border p-6 sm:flex-row sm:items-center sm:px-8"
-      >
-        <div className="max-w-2xl">
-          <p className="text-ink text-base font-semibold">{active.title}</p>
-          <p className="text-muted mt-1 text-sm leading-relaxed sm:text-base">{active.detail}</p>
+                />
+              </button>
+            );
+          })}
         </div>
-        <Link href={active.ctaHref} className="btn btn-primary group shrink-0">
-          <span>{active.ctaLabel}</span>
-          <ArrowRightIcon className="size-4 transition-transform duration-200 motion-safe:group-hover:translate-x-1" />
-        </Link>
+
+        <div
+          role="tabpanel"
+          key={active.id}
+          className="border-line bg-sand rise flex flex-col justify-between gap-6 rounded-lg border p-7 sm:p-10 lg:col-span-7"
+        >
+          <div>
+            <span className="bg-paper text-teal border-line inline-flex size-10 items-center justify-center rounded-md border">
+              <ActiveIcon className="size-5" />
+            </span>
+            <h3 className="display mt-5 text-2xl font-semibold sm:text-3xl">{active.title}</h3>
+            <p className="text-muted mt-3 max-w-xl text-base leading-relaxed">{active.detail}</p>
+          </div>
+          <div>
+            <Link href={active.ctaHref} className="btn btn-primary group">
+              <span>{active.ctaLabel}</span>
+              <ArrowRightIcon className="size-4 transition-transform duration-200 motion-safe:group-hover:translate-x-1" />
+            </Link>
+          </div>
+        </div>
       </div>
     </section>
   );

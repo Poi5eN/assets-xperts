@@ -23,7 +23,7 @@ export default function ContactPage() {
           <p className="text-muted mt-4 max-w-lg text-lg leading-relaxed">{contactCopy.line}</p>
         </div>
 
-        <div className="bg-stone relative aspect-[16/9] overflow-hidden rounded-2xl shadow-sm">
+        <div className="bg-stone border-line relative aspect-[16/9] overflow-hidden rounded-lg border">
           <Image
             src="/images/commercial/exec-lounge.jpg"
             alt="Modern executive workspace managed in Delhi NCR"
@@ -34,9 +34,9 @@ export default function ContactPage() {
           />
         </div>
 
-        <ul className="grid gap-3 sm:grid-cols-3">
+        <ul className="border-line grid gap-5 border-t pt-5 sm:grid-cols-3">
           {contactCopy.audiences.map((item) => (
-            <li key={item.title} className="border-line bg-sand rounded-xl border p-4">
+            <li key={item.title}>
               <h2 className="text-sm font-semibold">{item.title}</h2>
               <p className="text-muted mt-1 text-xs leading-relaxed">{item.body}</p>
             </li>
@@ -44,7 +44,7 @@ export default function ContactPage() {
         </ul>
 
         {(phone || email || waHref) && (
-          <div className="bg-sand border-line flex flex-col gap-3 rounded-2xl border p-6">
+          <div className="bg-sand border-line flex flex-col gap-3 rounded-lg border p-6">
             <h2 className="text-sm font-semibold">Direct desk</h2>
             {phone && (
               <a

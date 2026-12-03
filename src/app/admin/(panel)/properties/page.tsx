@@ -51,7 +51,7 @@ export default async function Properties({ searchParams }: PageProps<"/admin/pro
       ) : (
         <div className="panel mt-5 overflow-x-auto p-0 sm:p-0">
           <table className="w-full min-w-176 text-left text-sm">
-            <thead className="border-line border-b">
+            <thead className="border-line bg-sand/55 border-b">
               <tr>
                 {["Name", "Location", "Status", "Open", "Delivered", "Updated"].map((heading) => (
                   <th key={heading} scope="col" className="px-4 py-3 font-semibold">
@@ -62,20 +62,35 @@ export default async function Properties({ searchParams }: PageProps<"/admin/pro
             </thead>
             <tbody>
               {rows.map((row) => (
-                <tr key={row.id} className="border-line border-b last:border-0">
+                <tr
+                  key={row.id}
+                  className="border-line hover:bg-sand/35 border-b transition-colors last:border-0"
+                >
                   <td className="px-4 py-3">
                     <Link
                       href={`/admin/properties/${row.id}`}
-                      className="text-teal font-semibold underline"
+                      className="text-teal font-semibold underline underline-offset-4"
                     >
                       {row.name}
                     </Link>
                   </td>
                   <td className="px-4 py-3">{row.location}</td>
-                  <td className="px-4 py-3">{titleCase(row.status)}</td>
+                  <td className="px-4 py-3">
+                    <span
+                      className={`inline-block rounded-md px-2 py-0.5 text-xs font-semibold ${
+                        row.status === "published"
+                          ? "bg-teal/12 text-teal"
+                          : row.status === "draft"
+                            ? "bg-sand text-ink"
+                            : "bg-stone/60 text-muted"
+                      }`}
+                    >
+                      {titleCase(row.status)}
+                    </span>
+                  </td>
                   <td className="px-4 py-3 tabular-nums">{row.open}</td>
                   <td className="px-4 py-3 tabular-nums">{row.delivered}</td>
-                  <td className="px-4 py-3">{formatDate(row.updatedAt)}</td>
+                  <td className="px-4 py-3 tabular-nums">{formatDate(row.updatedAt)}</td>
                 </tr>
               ))}
             </tbody>

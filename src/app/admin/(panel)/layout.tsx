@@ -17,18 +17,26 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     ["/admin/users", "Users", can(actor, "user:manage")],
   ] as const;
   return (
-    <>
-      <header className="bg-ink text-white">
-        <div className="shell flex flex-wrap items-center justify-between gap-4 py-4">
-          <nav aria-label="Admin" className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium">
+    <div className="bg-sand/55 min-h-dvh">
+      <header className="bg-ink border-b border-white/10 text-white">
+        <div className="shell flex flex-wrap items-center justify-between gap-4 py-3.5">
+          <nav
+            aria-label="Admin"
+            className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium"
+          >
             {links
               .filter(([, , allowed]) => allowed)
               .map(([href, label]) => (
-                <Link key={href} href={href} className="hover:text-stone">
+                <Link
+                  key={href}
+                  href={href}
+                  className="text-white/85 transition-colors hover:text-white"
+                >
                   {label}
                 </Link>
               ))}
-            <Link href="/" className="hover:text-stone text-white/75">
+            <span aria-hidden="true" className="hidden h-4 w-px bg-white/20 sm:inline-block" />
+            <Link href="/" className="text-white/65 transition-colors hover:text-white">
               View site
             </Link>
           </nav>
@@ -36,13 +44,15 @@ export default async function PanelLayout({ children }: { children: React.ReactN
             <span className="text-white/70">
               {actor.name} ({actor.role})
             </span>
-            <button className="btn btn-quiet py-1.5">Sign out</button>
+            <button className="inline-flex min-h-10 cursor-pointer items-center justify-center rounded-md border border-white/25 px-3.5 py-1.5 text-sm font-medium text-white transition-colors hover:bg-white/10 active:scale-[0.98]">
+              Sign out
+            </button>
           </form>
         </div>
       </header>
       <main id="main" className="shell py-8">
         {children}
       </main>
-    </>
+    </div>
   );
 }

@@ -120,9 +120,10 @@ async function HomeInsightsSection({
                   href={brief.originalUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-teal hover:text-teal-dark inline-flex items-center gap-1 text-sm font-semibold underline underline-offset-4"
+                  className="text-teal hover:text-teal-dark group inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4"
                 >
-                  Read at {brief.sourceName} ↗
+                  <span>Read at {brief.sourceName}</span>
+                  <ArrowRightIcon className="size-3.5 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5" />
                 </a>
               </article>
             </Reveal>
@@ -146,7 +147,7 @@ export default async function HomePage() {
 
   return (
     <main id="main">
-      {/* 1. Full-viewport banner: Header (4.5rem) + Hero cover 100dvh on every screen size */}
+      {/* 1. Full-viewport banner: Header (4.5rem) + full-width Hero cover 100dvh on every screen size */}
       <section className="bg-ink relative flex min-h-[calc(100dvh-4.5rem)] flex-col justify-end overflow-hidden text-white">
         <Image
           src="/images/commercial/hero-tower.jpg"
@@ -195,9 +196,9 @@ export default async function HomePage() {
       {/* 2. Interactive four-pillar summary */}
       <ValuePillars />
 
-      {/* 3. Who we work with: four curated commercial photo tiles */}
+      {/* 3. Who we work with: four-column architectural directory (un-overlaid photography) */}
       <section
-        className="bg-sand border-line border-y py-10 lg:py-14"
+        className="bg-sand border-line border-y py-12 lg:py-16"
         aria-labelledby="audiences-h"
       >
         <div className="shell">
@@ -207,26 +208,28 @@ export default async function HomePage() {
             boldSuffix="we work with"
             subtitle="Four commercial real estate groups we serve every day."
           />
-          <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {homeCopy.audiences.map((item, idx) => (
               <li key={item.title}>
-                <Reveal delayMs={idx * 50} className="h-full">
-                  <Link
-                    href={item.href}
-                    className="bg-ink group relative flex h-full min-h-80 flex-col justify-end overflow-hidden rounded-2xl p-6 text-white shadow-sm transition-shadow duration-300 hover:shadow-lg"
-                  >
-                    <Image
-                      src={item.image}
-                      alt=""
-                      fill
-                      sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-                      className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.04]"
-                    />
-                    <div className="from-ink/92 via-ink/55 to-ink/15 absolute inset-0 bg-linear-to-t" />
-                    <div className="relative">
-                      <h3 className="text-xl font-bold">{item.title}</h3>
-                      <p className="mt-2 text-sm leading-relaxed text-white/85">{item.body}</p>
-                      <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4">
+                <Reveal delayMs={idx * 40} className="h-full">
+                  <Link href={item.href} className="group flex h-full flex-col">
+                    <div className="bg-stone border-line relative aspect-[4/3] w-full overflow-hidden rounded-lg border">
+                      <Image
+                        src={item.image}
+                        alt=""
+                        fill
+                        sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                        className="object-cover"
+                      />
+                    </div>
+                    <div className="border-line mt-4 flex flex-1 flex-col justify-between border-t pt-3.5">
+                      <div>
+                        <h3 className="group-hover:text-teal text-lg font-semibold transition-colors">
+                          {item.title}
+                        </h3>
+                        <p className="text-muted mt-1.5 text-sm leading-relaxed">{item.body}</p>
+                      </div>
+                      <span className="text-teal mt-4 inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4">
                         <span>{item.cta}</span>
                         <ArrowRightIcon className="size-4 transition-transform duration-200 motion-safe:group-hover:translate-x-1" />
                       </span>
@@ -244,8 +247,8 @@ export default async function HomePage() {
         <HomeAvailableSection overviewPromise={overviewPromise} />
       </Suspense>
 
-      {/* 5. What we do: four capability cards */}
-      <section className="bg-sand border-line border-t py-10 lg:py-14" aria-labelledby="services-h">
+      {/* 5. What we do: architectural 2x2 hairline ledger */}
+      <section className="bg-sand border-line border-t py-12 lg:py-16" aria-labelledby="services-h">
         <div className="shell">
           <SectionHeader
             id="services-h"
@@ -254,17 +257,17 @@ export default async function HomePage() {
             subtitle={homeCopy.services.subtitle}
             action={{ label: "About our model", href: "/about" }}
           />
-          <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="border-line mt-10 grid border-t sm:grid-cols-2">
             {homeCopy.services.items.map((service, idx) => (
-              <li key={service.title}>
-                <Reveal delayMs={idx * 50} className="h-full">
-                  <div className="card-interactive flex h-full flex-col p-6">
-                    <span className="bg-sand text-teal inline-flex size-9 items-center justify-center rounded-lg text-sm font-bold tabular-nums">
-                      {idx + 1}
-                    </span>
-                    <h3 className="mt-4 text-lg font-semibold">{service.title}</h3>
-                    <p className="text-muted mt-2 text-sm leading-relaxed">{service.body}</p>
-                  </div>
+              <li
+                key={service.title}
+                className="border-line border-b py-7 sm:odd:border-r sm:odd:pr-10 sm:even:pl-10"
+              >
+                <Reveal delayMs={idx * 50}>
+                  <h3 className="display text-xl font-semibold sm:text-2xl">{service.title}</h3>
+                  <p className="text-muted mt-2.5 max-w-md text-base leading-relaxed">
+                    {service.body}
+                  </p>
                 </Reveal>
               </li>
             ))}
@@ -305,9 +308,9 @@ export default async function HomePage() {
       </Suspense>
 
       {/* 9. Contact band */}
-      <section className="shell py-10 lg:py-14">
+      <section className="shell py-12 lg:py-16">
         <Reveal>
-          <div className="bg-sand border-line flex flex-col items-start justify-between gap-6 rounded-2xl border p-8 sm:flex-row sm:items-center sm:p-10">
+          <div className="bg-sand border-line flex flex-col items-start justify-between gap-6 rounded-lg border p-8 sm:flex-row sm:items-center sm:p-10">
             <h2 className="display max-w-xl text-2xl sm:text-3xl">{homeCopy.contactBand.title}</h2>
             <div className="flex flex-wrap gap-3">
               <Link href="/contact" className="btn btn-primary group">

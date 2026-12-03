@@ -90,7 +90,7 @@ export function FollowPrompt() {
             key={key}
             type="button"
             onClick={() => setChannel(key)}
-            className={`min-h-9 cursor-pointer rounded-lg px-2 text-xs font-semibold transition-all ${
+            className={`min-h-9 cursor-pointer rounded-lg px-2 text-xs font-semibold transition-[background-color,color,box-shadow] ${
               channel === key ? "bg-teal text-white shadow-2xs" : "text-muted hover:text-ink"
             }`}
           >

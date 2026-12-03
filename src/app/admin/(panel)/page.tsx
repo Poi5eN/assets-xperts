@@ -33,12 +33,14 @@ export default async function Dashboard({ searchParams }: PageProps<"/admin">) {
           Add property
         </Link>
       </div>
-      <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="border-line bg-paper divide-line mt-6 grid divide-y rounded-lg border sm:grid-cols-2 sm:divide-x lg:grid-cols-4 lg:divide-y-0">
         {stats.map(([label, value, href]) => (
           <li key={label}>
-            <Link href={href} className="panel hover:border-teal block">
+            <Link href={href} className="hover:bg-sand/50 block p-5 transition-colors">
               <span className="text-muted text-sm">{label}</span>
-              <span className="display mt-2 block text-3xl tabular-nums">{value}</span>
+              <span className="display mt-2 block text-3xl font-semibold tabular-nums">
+                {value}
+              </span>
             </Link>
           </li>
         ))}
@@ -68,7 +70,7 @@ export default async function Dashboard({ searchParams }: PageProps<"/admin">) {
       <section className="panel mt-6">
         <details>
           <summary className="cursor-pointer text-base font-semibold">
-            Account security · Change password
+            Account security: change password
           </summary>
           <ChangePasswordForm />
         </details>

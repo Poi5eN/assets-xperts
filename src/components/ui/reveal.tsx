@@ -16,7 +16,7 @@ export function Reveal({
   delayMs?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [state, setState] = useState<"visible" | "hidden">("visible");
+  const [state, setState] = useState<"visible" | "armed">("visible");
 
   useEffect(() => {
     const el = ref.current;
@@ -26,7 +26,7 @@ export function Reveal({
     const rect = el.getBoundingClientRect();
     if (rect.top < window.innerHeight * 0.92) return;
 
-    const frame = requestAnimationFrame(() => setState("hidden"));
+    const frame = requestAnimationFrame(() => setState("armed"));
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
