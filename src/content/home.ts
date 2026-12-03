@@ -11,7 +11,7 @@ export const homeCopy = {
   pillars: {
     title: "Built around",
     boldSuffix: "four commitments",
-    subtitle: "Click any card to see how we work across the life of a commercial building.",
+    subtitle: "How we operate across the life of every commercial building.",
     items: [
       {
         id: "direct",
@@ -114,6 +114,30 @@ export const homeCopy = {
     title: "How it works",
     boldSuffix: "for owners",
     subtitle: "Four steps from building review to steady rental income.",
+    ctaLabel: "Discuss your building",
+    ctaHref: "/contact",
+    stages: [
+      {
+        stage: "Share building brief",
+        body: "Tell us about your building, floor sizes and leasing goals.",
+        milestone: "Initial portfolio fit check",
+      },
+      {
+        stage: "Inspect & sign MOU",
+        body: "We inspect the property and agree an MOU while you keep full ownership.",
+        milestone: "You retain full title",
+      },
+      {
+        stage: "Prepare & lease",
+        body: "We prepare the space, bring brokers through and handle lease negotiations.",
+        milestone: "Broker network activation",
+      },
+      {
+        stage: "Ongoing asset care",
+        body: "You receive a leased, managed asset with regular updates.",
+        milestone: "Steady income & reporting",
+      },
+    ],
     steps: [
       "Tell us about your building, floor sizes and leasing goals.",
       "We inspect the property and agree an MOU while you keep full ownership.",

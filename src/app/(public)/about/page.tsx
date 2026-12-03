@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
+import { OwnerJourney } from "@/components/property/owner-journey";
 import { ArrowRightIcon, CheckCircleIcon, ChevronDownIcon } from "@/components/ui/icons";
 import { Reveal } from "@/components/ui/reveal";
 import { SectionHeader } from "@/components/ui/section-header";
@@ -83,28 +84,7 @@ export default function AboutPage() {
         </ul>
       </section>
 
-      <section className="bg-sand border-line border-y py-14 lg:py-20" aria-labelledby="mou-h">
-        <div className="shell">
-          <SectionHeader
-            id="mou-h"
-            title={homeCopy.ownerSteps.title}
-            boldSuffix={homeCopy.ownerSteps.boldSuffix}
-            subtitle={homeCopy.ownerSteps.subtitle}
-          />
-          <ol className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {homeCopy.ownerSteps.steps.map((step, idx) => (
-              <li key={step}>
-                <Reveal delayMs={idx * 45}>
-                  <div className="border-teal border-t-2 pt-4">
-                    <p className="text-teal text-sm font-bold tabular-nums">Step {idx + 1}</p>
-                    <p className="mt-2 leading-relaxed font-medium">{step}</p>
-                  </div>
-                </Reveal>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
+      <OwnerJourney surface="sand" headingId="mou-h" />
 
       <section className="shell py-14 lg:py-20" aria-labelledby="faq-h">
         <SectionHeader id="faq-h" title="Common" boldSuffix="questions" />

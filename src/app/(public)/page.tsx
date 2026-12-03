@@ -5,6 +5,7 @@ import { Suspense } from "react";
 
 import { AvailableTabs } from "@/components/property/available-tabs";
 import { DeliveredStrip } from "@/components/property/delivered-strip";
+import { OwnerJourney } from "@/components/property/owner-journey";
 import { ValuePillars } from "@/components/property/value-pillars";
 import { ArrowDownIcon, ArrowRightIcon } from "@/components/ui/icons";
 import {
@@ -193,12 +194,9 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 2. Interactive four-pillar summary */}
-      <ValuePillars />
-
-      {/* 3. Who we work with: four-column architectural directory (un-overlaid photography) */}
+      {/* 2. Who we work with: four-column architectural directory (un-overlaid photography) */}
       <section
-        className="bg-sand border-line border-y py-12 lg:py-16"
+        className="bg-sand border-line border-b py-12 lg:py-16"
         aria-labelledby="audiences-h"
       >
         <div className="shell">
@@ -242,13 +240,13 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 4. Available now: streamed independently */}
+      {/* 3. Available now: streamed independently */}
       <Suspense fallback={<ListingsGridSkeleton count={3} />}>
         <HomeAvailableSection overviewPromise={overviewPromise} />
       </Suspense>
 
-      {/* 5. What we do: architectural 2x2 hairline ledger */}
-      <section className="bg-sand border-line border-t py-12 lg:py-16" aria-labelledby="services-h">
+      {/* 4. What we do: architectural 2x2 hairline ledger */}
+      <section className="bg-sand border-line border-y py-12 lg:py-16" aria-labelledby="services-h">
         <div className="shell">
           <SectionHeader
             id="services-h"
@@ -275,27 +273,13 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 6. How it works for owners: four numbered MOU steps */}
-      <section className="shell py-10 lg:py-14" aria-labelledby="owner-steps-h">
-        <SectionHeader
-          id="owner-steps-h"
-          title={homeCopy.ownerSteps.title}
-          boldSuffix={homeCopy.ownerSteps.boldSuffix}
-          subtitle={homeCopy.ownerSteps.subtitle}
-        />
-        <ol className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {homeCopy.ownerSteps.steps.map((step, idx) => (
-            <li key={step}>
-              <Reveal delayMs={idx * 50}>
-                <div className="border-teal border-t-2 pt-4">
-                  <p className="text-teal text-sm font-bold tabular-nums">Step {idx + 1}</p>
-                  <p className="mt-2 leading-relaxed font-medium">{step}</p>
-                </div>
-              </Reveal>
-            </li>
-          ))}
-        </ol>
-      </section>
+      {/* 5. Built around four commitments: interactive editorial index */}
+      <ValuePillars />
+
+      {/* 6. How it works for owners: interactive connected user journey */}
+      <div className="border-line border-t">
+        <OwnerJourney surface="paper" headingId="owner-steps-h" />
+      </div>
 
       {/* 7. Delivered strip: streamed independently */}
       <Suspense fallback={<DeliveredStripSkeleton />}>
