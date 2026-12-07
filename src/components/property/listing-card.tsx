@@ -16,13 +16,11 @@ export function ListingCard({
   priority?: boolean;
 }) {
   const badge =
-    section === "delivered" && card.delivery
-      ? card.delivery.outcomeLabel
-      : section === "sale" && card.preLeased
-        ? propertyCopy.preLeasedBadge
-        : section === "lease"
-          ? "For lease"
-          : null;
+    section === "sale" && card.preLeased
+      ? propertyCopy.preLeasedBadge
+      : section === "lease"
+        ? "For lease"
+        : null;
 
   const badgeTone =
     section === "lease"

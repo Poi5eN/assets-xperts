@@ -139,7 +139,7 @@ function OfferingFields({ offering }: { offering?: Offering }) {
         defaultValue={offering?.floorLabel}
       />
       <TextField
-        label="Super / covered area (sq ft)"
+        label="Super area (sq ft)"
         name="superAreaSqft"
         type="number"
         defaultValue={offering?.superAreaSqft}
@@ -149,6 +149,12 @@ function OfferingFields({ offering }: { offering?: Offering }) {
         name="carpetAreaSqft"
         type="number"
         defaultValue={offering?.carpetAreaSqft}
+      />
+      <TextField
+        label="Covered area (sq ft)"
+        name="coveredAreaSqft"
+        type="number"
+        defaultValue={offering?.coveredAreaSqft}
       />
       <TextField
         label="Available from"
@@ -227,11 +233,23 @@ function DeliveryFields({
         required
         defaultValue={areaSqft}
       />
-      <TextField label="Floor or scope" name="floorLabel" hint="e.g. Whole building or 3rd floor" />
-      <TextField label="Client name" name="clientName" hint="Tenant, owner or builder" />
+      <TextField label="Floor or unit" name="floorLabel" hint="e.g. Whole building or 3rd floor" />
+      <TextField label="Client / Tenant name" name="clientName" hint="Occupier or client" />
       <CheckField
         label="Client agreed to show name publicly"
         name="clientNamePublic"
+        className="col-span-full"
+      />
+      <TextField label="Builder name (optional)" name="builderName" />
+      <CheckField
+        label="Show builder name publicly"
+        name="builderNamePublic"
+        className="col-span-full"
+      />
+      <TextField label="Owner name (optional)" name="ownerName" />
+      <CheckField
+        label="Show owner name publicly"
+        name="ownerNamePublic"
         className="col-span-full"
       />
       <TextField

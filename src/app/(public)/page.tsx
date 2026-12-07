@@ -5,8 +5,17 @@ import { Suspense } from "react";
 
 import { AvailableTabs } from "@/components/property/available-tabs";
 import { DeliveredStrip } from "@/components/property/delivered-strip";
-import { OwnerJourney } from "@/components/property/owner-journey";
-import { ArrowDownIcon, ArrowRightIcon } from "@/components/ui/icons";
+import { LifecycleChain } from "@/components/property/lifecycle-chain";
+import {
+  ArrowDownIcon,
+  ArrowRightIcon,
+  BriefcaseIcon,
+  BuildingIcon,
+  HandshakeIcon,
+  KeyRoundIcon,
+  RulerIcon,
+  TrendingUpIcon,
+} from "@/components/ui/icons";
 import {
   DeliveredStripSkeleton,
   InsightsGridSkeleton,
@@ -14,6 +23,7 @@ import {
 } from "@/components/ui/loading";
 import { Reveal } from "@/components/ui/reveal";
 import { SectionHeader } from "@/components/ui/section-header";
+import { aboutPageCopy } from "@/content/about";
 import { homeCopy } from "@/content/home";
 import { holdingCopy, site, whatsappUrl } from "@/content/site";
 import { homeData } from "@/modules/listings/page-data";
@@ -107,34 +117,48 @@ async function HomeInsightsSection({
         {latestInsights.map((brief, idx) => (
           <li key={brief.id}>
             <Reveal delayMs={idx * 60} className="h-full">
-              <article className="card-interactive flex h-full flex-col justify-between gap-4 p-6">
+              <article className="border-line bg-paper hover:border-teal flex h-full flex-col justify-between gap-5 rounded-xl border border-t-2 border-t-teal/75 p-6 transition-colors duration-200">
                 <div>
-                  <div className="text-muted flex items-center justify-between gap-2 text-xs font-medium">
-                    <span>{brief.sourceName}</span>
-                    <span>{formatTimeAgo(brief.sourcePublishedAt)}</span>
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="bg-sand border-line text-teal inline-flex items-center rounded-md border px-2.5 py-1 font-semibold">
+                      {brief.sourceName}
+                    </span>
+                    <span className="text-muted font-medium tabular-nums">
+                      {formatTimeAgo(brief.sourcePublishedAt)}
+                    </span>
                   </div>
-                  <h3 className="mt-2.5 text-lg font-semibold leading-snug">{brief.headline}</h3>
-                  <p className="text-muted mt-2 text-sm leading-relaxed">{brief.summary}</p>
+                  <h3 className="display text-ink mt-3.5 text-lg font-semibold leading-snug">
+                    {brief.headline}
+                  </h3>
+                  <p className="text-muted mt-2.5 text-sm leading-relaxed">{brief.summary}</p>
+                  {brief.ourNote && (
+                    <p className="border-teal/40 bg-sand/70 text-ink mt-3.5 rounded-r-md border-l-2 px-3 py-2 text-xs leading-relaxed">
+                      <span className="text-teal font-semibold">Our take: </span>
+                      {brief.ourNote}
+                    </p>
+                  )}
                 </div>
-                {brief.originalUrl ? (
-                  <a
-                    href={brief.originalUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-teal hover:text-teal-dark group inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4"
-                  >
-                    <span>Read at {brief.sourceName}</span>
-                    <ArrowRightIcon className="size-3.5 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5" />
-                  </a>
-                ) : (
-                  <Link
-                    href="/insights"
-                    className="text-teal hover:text-teal-dark group inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4"
-                  >
-                    <span>Read article</span>
-                    <ArrowRightIcon className="size-3.5 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5" />
-                  </Link>
-                )}
+                <div className="border-line border-t pt-3.5">
+                  {brief.originalUrl ? (
+                    <a
+                      href={brief.originalUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-teal hover:text-teal-dark group inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4"
+                    >
+                      <span>Read at {brief.sourceName}</span>
+                      <ArrowRightIcon className="size-3.5 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5" />
+                    </a>
+                  ) : (
+                    <Link
+                      href="/insights"
+                      className="text-teal hover:text-teal-dark group inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4"
+                    >
+                      <span>Read brief</span>
+                      <ArrowRightIcon className="size-3.5 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5" />
+                    </Link>
+                  )}
+                </div>
               </article>
             </Reveal>
           </li>
@@ -203,48 +227,46 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 2. Who we work with: four-column architectural directory (un-overlaid photography) */}
+      {/* 2. Who we work with: refined single-row 6-column architectural directory */}
       <section
-        className="bg-sand border-line border-b py-12 lg:py-16"
+        className="bg-sand border-line border-b py-10 lg:py-12"
         aria-labelledby="audiences-h"
       >
         <div className="shell">
-          <SectionHeader
-            id="audiences-h"
-            title="Who"
-            boldSuffix="we work with"
-            subtitle="Four commercial real estate groups we serve every day."
-          />
-          <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {homeCopy.audiences.map((item, idx) => (
-              <li key={item.title}>
-                <Reveal delayMs={idx * 40} className="h-full">
-                  <Link href={item.href} className="group flex h-full flex-col">
-                    <div className="bg-stone border-line relative aspect-[4/3] w-full overflow-hidden rounded-lg border">
-                      <Image
-                        src={item.image}
-                        alt=""
-                        fill
-                        sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-                        className="object-cover"
-                      />
-                    </div>
-                    <div className="border-line mt-4 flex flex-1 flex-col justify-between border-t pt-3.5">
-                      <div>
-                        <h3 className="group-hover:text-teal text-lg font-semibold transition-colors">
-                          {item.title}
-                        </h3>
-                        <p className="text-muted mt-1.5 text-sm leading-relaxed">{item.body}</p>
-                      </div>
-                      <span className="text-teal mt-4 inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4">
-                        <span>{item.cta}</span>
-                        <ArrowRightIcon className="size-4 transition-transform duration-200 motion-safe:group-hover:translate-x-1" />
+          <SectionHeader id="audiences-h" title="Who" boldSuffix="we work with" />
+          <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {homeCopy.audiences.map((item, idx) => {
+              const Icon =
+                item.icon === "investors"
+                  ? TrendingUpIcon
+                  : item.icon === "sellers"
+                    ? KeyRoundIcon
+                    : item.icon === "buyers"
+                      ? BriefcaseIcon
+                      : item.icon === "corporate"
+                        ? BuildingIcon
+                        : item.icon === "brokers"
+                          ? HandshakeIcon
+                          : RulerIcon;
+
+              return (
+                <li key={item.title}>
+                  <Reveal delayMs={idx * 30} className="h-full">
+                    <Link
+                      href={item.href}
+                      className="border-line bg-paper hover:border-teal group relative flex h-full flex-col items-center justify-center gap-3 overflow-hidden rounded-xl border border-t-2 border-t-transparent px-2.5 py-5 text-center transition-colors duration-200 hover:border-t-teal"
+                    >
+                      <span className="bg-sand border-line text-teal group-hover:bg-teal group-hover:border-teal inline-flex size-11 items-center justify-center rounded-xl border transition-colors duration-200 group-hover:text-white">
+                        <Icon className="size-5" />
                       </span>
-                    </div>
-                  </Link>
-                </Reveal>
-              </li>
-            ))}
+                      <span className="text-ink group-hover:text-teal text-[13px] font-semibold tracking-tight whitespace-nowrap transition-colors">
+                        {item.title}
+                      </span>
+                    </Link>
+                  </Reveal>
+                </li>
+              );
+            })}
           </ul>
         </div>
       </section>
@@ -254,7 +276,7 @@ export default async function HomePage() {
         <HomeAvailableSection overviewPromise={overviewPromise} />
       </Suspense>
 
-      {/* 4. What we do: architectural 2x2 hairline ledger */}
+      {/* 4. What we do: clockwise 2x2 connected journey */}
       <section className="bg-sand border-line border-y py-12 lg:py-16" aria-labelledby="services-h">
         <div className="shell">
           <SectionHeader
@@ -264,26 +286,9 @@ export default async function HomePage() {
             subtitle={homeCopy.services.subtitle}
             action={{ label: "About our model", href: "/about" }}
           />
-          <ul className="border-line mt-10 grid border-t sm:grid-cols-2">
-            {homeCopy.services.items.map((service, idx) => (
-              <li
-                key={service.title}
-                className="border-line border-b py-7 sm:odd:border-r sm:odd:pr-10 sm:even:pl-10"
-              >
-                <Reveal delayMs={idx * 50}>
-                  <h3 className="display text-xl font-semibold sm:text-2xl">{service.title}</h3>
-                  <p className="text-muted mt-2.5 max-w-md text-base leading-relaxed">
-                    {service.body}
-                  </p>
-                </Reveal>
-              </li>
-            ))}
-          </ul>
+          <LifecycleChain steps={aboutPageCopy.whatWeDo.steps} />
         </div>
       </section>
-
-      {/* 5. How it works for owners: interactive connected user journey */}
-      <OwnerJourney surface="paper" headingId="owner-steps-h" />
 
       {/* 7. Delivered strip: streamed independently */}
       <Suspense fallback={<DeliveredStripSkeleton />}>

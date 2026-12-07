@@ -136,6 +136,7 @@ export const properties = pgTable(
     floors: integer(),
     attributes: jsonb().$type<AttributeValues>().notNull().default({}),
     publishStatus: publishStatus().notNull().default("draft"),
+    isActive: boolean().notNull().default(true),
     publishedAt: timestamp({ withTimezone: true }),
     /**
      * Open offerings are hidden after this date. Maintained by the agreements module from the
@@ -186,6 +187,7 @@ export const offerings = pgTable(
     areaSqft: integer().notNull(),
     superAreaSqft: integer(),
     carpetAreaSqft: integer(),
+    coveredAreaSqft: integer(),
     priceAmount: numeric({ precision: 14, scale: 2, mode: "number" }),
     priceBasis: priceBasis(),
     /** When false the public sees "Price on request" and never receives the amount. */
@@ -231,6 +233,10 @@ export const deliveries = pgTable(
     floorLabel: text(),
     clientName: text(),
     clientNamePublic: boolean().notNull().default(false),
+    builderName: text(),
+    builderNamePublic: boolean().notNull().default(false),
+    ownerName: text(),
+    ownerNamePublic: boolean().notNull().default(false),
     storyLine: text(),
     videoUrls: text().array().notNull().default([]),
     headline: text(),

@@ -66,6 +66,7 @@ export const propertyInput = z
     nearbyTenants: listLines.default([]),
     features: listLines.default([]),
     isFeatured: checkbox,
+    isActive: checkbox,
     preLeased: checkbox,
     publicTenantSummary: optionalText(200),
   })
@@ -84,6 +85,7 @@ export const offeringInput = z
     areaSqft: z.coerce.number().int("Enter a whole number.").min(1, "Enter the area.").max(maxArea),
     superAreaSqft: optionalInt(1, maxArea),
     carpetAreaSqft: optionalInt(1, maxArea),
+    coveredAreaSqft: optionalInt(1, maxArea),
     priceAmount: optionalNumber(1, 999_999_999_999),
     priceBasis: z.preprocess(
       (v) => (v === "" || v === undefined ? null : v),
@@ -119,6 +121,10 @@ export const deliveryInput = z.object({
   floorLabel: optionalText(60).optional(),
   clientName: optionalText(120).optional(),
   clientNamePublic: checkbox.optional(),
+  builderName: optionalText(120).optional(),
+  builderNamePublic: checkbox.optional(),
+  ownerName: optionalText(120).optional(),
+  ownerNamePublic: checkbox.optional(),
   storyLine: optionalText(220).optional(),
   headline: optionalText(160),
   mediaId: z

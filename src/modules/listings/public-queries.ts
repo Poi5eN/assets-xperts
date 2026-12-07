@@ -68,7 +68,8 @@ export type ListingCard = {
   delivery?: DeliverySnapshot;
 };
 
-const published = () => eq(properties.publishStatus, "published");
+const published = () =>
+  and(eq(properties.publishStatus, "published"), eq(properties.isActive, true))!;
 
 /** An offering is public only while the property's right to be marketed is in date. */
 function openOffering(db: Database, kind?: OfferingKind, minArea?: number): SQL {
@@ -157,6 +158,7 @@ async function openOfferingsFor(db: Database, ids: string[]) {
       areaSqft: offerings.areaSqft,
       superAreaSqft: offerings.superAreaSqft,
       carpetAreaSqft: offerings.carpetAreaSqft,
+      coveredAreaSqft: offerings.coveredAreaSqft,
       // Hidden prices are removed inside the database and never reach the application.
       priceAmount: sql<
         string | null
@@ -190,6 +192,12 @@ async function publicDeliveriesFor(db: Database, ids: string[]) {
       clientName: sql<
         string | null
       >`case when ${deliveries.clientNamePublic} then ${deliveries.clientName} end`,
+      builderName: sql<
+        string | null
+      >`case when ${deliveries.builderNamePublic} then ${deliveries.builderName} end`,
+      ownerName: sql<
+        string | null
+      >`case when ${deliveries.ownerNamePublic} then ${deliveries.ownerName} end`,
       storyLine: deliveries.storyLine,
       videoUrls: deliveries.videoUrls,
       headline: deliveries.headline,
@@ -459,6 +467,7 @@ export async function getPublicProperty(db: Database, slug: string) {
       areaSqft: o.areaSqft,
       superAreaSqft: o.superAreaSqft,
       carpetAreaSqft: o.carpetAreaSqft,
+      coveredAreaSqft: o.coveredAreaSqft,
       priceLabel: formatPrice(o.priceAmount === null ? null : Number(o.priceAmount), o.priceBasis),
       availableFrom: o.availableFrom,
     })),

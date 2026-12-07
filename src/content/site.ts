@@ -6,7 +6,7 @@ export const site = {
   logoSrc: "/brand/assets-xperts-logo.svg",
   region: "Delhi NCR",
   description: "Commercial asset management, leasing and sale of pre-leased assets in Delhi NCR.",
-  footerLine: "Commercial asset management, leasing and sale of pre-leased assets in Delhi NCR.",
+  footerLine: "We manage commercial assets.",
   whatsappLabel: "Chat on WhatsApp",
   whatsappGeneralMessage:
     "Hi Assets Xperts, I found you on your website and would like to talk about commercial space.",
@@ -52,7 +52,7 @@ export const sections: Record<
     href: "/delivered",
     label: "Delivered",
     title: "Delivered",
-    intro: "Properties we have leased, sold, asset managed or fitted out.",
+    intro: "Properties we have leased, sold, asset managed, interiors delivered or fitted out.",
     empty: "No completed work is published yet.",
   },
   lease: {

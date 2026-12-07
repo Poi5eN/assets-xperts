@@ -3,7 +3,7 @@ import "server-only";
 import { desc, eq } from "drizzle-orm";
 import { z } from "zod";
 
-import type { Database } from "@/db/client";
+import { type Database, getDb } from "@/db/client";
 import { properties, socialPosts } from "@/db/schema";
 import { recordAudit } from "@/modules/audit/log";
 import type { Actor } from "@/modules/auth/policy";
@@ -56,7 +56,7 @@ export async function listPublicSocialPosts(db: Database, platform?: string) {
     .map((r) => ({
       ...r,
       imageSrc: r.imageStorageKey
-        ? r.imageStorageKey.startsWith("/")
+        ? r.imageStorageKey.startsWith("/") || r.imageStorageKey.startsWith("http")
           ? r.imageStorageKey
           : mediaUrl(r.imageStorageKey)
         : null,
@@ -85,6 +85,17 @@ export async function createSocialPost(
     entityType: "social_post",
     entityId: created!.id,
   });
+}
+
+export async function createSocialPostFromWebhook(
+  input: z.output<typeof socialPostInput>,
+  db: Database = getDb(),
+) {
+  const [created] = await db
+    .insert(socialPosts)
+    .values({ ...input, isPublished: true })
+    .returning({ id: socialPosts.id });
+  return created?.id ?? null;
 }
 
 export async function deleteSocialPost(db: Database, actor: Actor, id: string) {

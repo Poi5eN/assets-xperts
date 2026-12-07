@@ -1,18 +1,29 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
 
+import { AboutDeliveredCarousel } from "@/components/property/about-delivered-carousel";
 import { LifecycleChain } from "@/components/property/lifecycle-chain";
 import { ArrowRightIcon, CheckCircleIcon } from "@/components/ui/icons";
+import { DeliveredStripSkeleton } from "@/components/ui/loading";
 import { SectionHeader } from "@/components/ui/section-header";
 import { aboutPageCopy } from "@/content/about";
+import { listingsForSection } from "@/modules/listings/page-data";
 
 export const metadata: Metadata = {
   title: "About",
   description: aboutPageCopy.intro.lead,
 };
 
-export default function AboutPage() {
+async function AboutDeliveredSection() {
+  const { results } = await listingsForSection("delivered", {});
+  return <AboutDeliveredCarousel items={results.items} />;
+}
+
+export default async function AboutPage() {
+  await connection();
   return (
     <main id="main">
       {/* 1. Introduction */}
@@ -86,6 +97,11 @@ export default function AboutPage() {
           </ul>
         </div>
       </section>
+
+      {/* 4. Delivered across Delhi NCR carousel */}
+      <Suspense fallback={<DeliveredStripSkeleton />}>
+        <AboutDeliveredSection />
+      </Suspense>
     </main>
   );
 }

@@ -89,64 +89,62 @@ async function SectionListingsBody({ section, search }: { section: Section; sear
 
   return (
     <>
-      {section !== "delivered" && (
-        <div className="bg-sand border-line border-b pb-10">
-          <div className="shell">
-            <div className="bg-paper border-line mt-4 rounded-lg border p-4">
-              <div className="hidden sm:block">{FilterForm}</div>
-              <details className="group sm:hidden" open={filtered}>
-                <summary className="flex min-h-11 cursor-pointer items-center justify-between text-sm font-semibold">
-                  <span>Filter properties</span>
-                  <span className="text-teal text-xs">
-                    {filtered ? (
-                      "Active"
-                    ) : (
-                      <>
-                        <span className="group-open:hidden">Show filters</span>
-                        <span className="hidden group-open:inline">Hide filters</span>
-                      </>
-                    )}
-                  </span>
-                </summary>
-                <div className="mt-3">{FilterForm}</div>
-              </details>
+      <div className="bg-sand border-line border-b pb-10">
+        <div className="shell">
+          <div className="bg-paper border-line mt-4 rounded-lg border p-4">
+            <div className="hidden sm:block">{FilterForm}</div>
+            <details className="group sm:hidden" open={filtered}>
+              <summary className="flex min-h-11 cursor-pointer items-center justify-between text-sm font-semibold">
+                <span>Filter properties</span>
+                <span className="text-teal text-xs">
+                  {filtered ? (
+                    "Active"
+                  ) : (
+                    <>
+                      <span className="group-open:hidden">Show filters</span>
+                      <span className="hidden group-open:inline">Hide filters</span>
+                    </>
+                  )}
+                </span>
+              </summary>
+              <div className="mt-3">{FilterForm}</div>
+            </details>
 
-              {filtered && (
-                <div className="border-line mt-4 flex flex-wrap items-center gap-2 border-t pt-3">
-                  <span className="text-muted text-xs font-medium">Active filters:</span>
-                  {filters.city && (
-                    <Link
-                      href={clearParamHref("city")}
-                      className="bg-sand hover:bg-stone inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium"
-                    >
-                      <span>City: {filters.city}</span>
-                      <span aria-hidden="true">✕</span>
-                    </Link>
-                  )}
-                  {filters.type && (
-                    <Link
-                      href={clearParamHref("type")}
-                      className="bg-sand hover:bg-stone inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium"
-                    >
-                      <span>Type: {filters.type}</span>
-                      <span aria-hidden="true">✕</span>
-                    </Link>
-                  )}
-                  {filters.minArea && (
-                    <Link
-                      href={clearParamHref("minArea")}
-                      className="bg-sand hover:bg-stone inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium tabular-nums"
-                    >
-                      <span>Min: {filters.minArea.toLocaleString("en-IN")} sq ft</span>
-                      <span aria-hidden="true">✕</span>
-                    </Link>
-                  )}
-                </div>
-              )}
-            </div>
+            {filtered && (
+              <div className="border-line mt-4 flex flex-wrap items-center gap-2 border-t pt-3">
+                <span className="text-muted text-xs font-medium">Active filters:</span>
+                {filters.city && (
+                  <Link
+                    href={clearParamHref("city")}
+                    className="bg-sand hover:bg-stone inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium"
+                  >
+                    <span>City: {filters.city}</span>
+                    <span aria-hidden="true">✕</span>
+                  </Link>
+                )}
+                {filters.type && (
+                  <Link
+                    href={clearParamHref("type")}
+                    className="bg-sand hover:bg-stone inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium"
+                  >
+                    <span>Type: {filters.type}</span>
+                    <span aria-hidden="true">✕</span>
+                  </Link>
+                )}
+                {filters.minArea && (
+                  <Link
+                    href={clearParamHref("minArea")}
+                    className="bg-sand hover:bg-stone inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium tabular-nums"
+                  >
+                    <span>Min: {filters.minArea.toLocaleString("en-IN")} sq ft</span>
+                    <span aria-hidden="true">✕</span>
+                  </Link>
+                )}
+              </div>
+            )}
           </div>
         </div>
-      )}
+      </div>
 
       <section className="shell py-10 lg:py-14" aria-label="Results">
         <p className="text-muted text-sm font-medium" role="status">

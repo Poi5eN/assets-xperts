@@ -1,7 +1,8 @@
-import { ActionForm, SelectField, SubmitButton, TextArea, TextField } from "@/components/ui/form";
+import { AdminSocialPostForm } from "@/components/admin/social-post-form";
+import { ActionForm, SubmitButton } from "@/components/ui/form";
 import { requireActor } from "@/modules/auth/current";
 import { todayIso } from "@/modules/shared/format";
-import { createSocialPostAction, deleteSocialPostAction } from "@/modules/social/actions";
+import { deleteSocialPostAction } from "@/modules/social/actions";
 import { adminSocialPosts } from "@/modules/social/page-data";
 import { SOCIAL_PLATFORM_LABELS, SOCIAL_PLATFORMS } from "@/modules/social/service";
 
@@ -13,48 +14,16 @@ export default async function AdminSocialPage() {
     <>
       <h1 className="display text-3xl">Social media</h1>
       <p className="text-muted mt-2">
-        Curated posts from LinkedIn, Instagram, Facebook and pre-leased advertisements.
+        Curated posts from LinkedIn, Instagram, Facebook and pre-leased advertisements, plus
+        real-time webhook sync via <code className="text-xs">/api/webhooks/social</code>.
       </p>
 
       <section className="panel mt-6">
         <h2 className="text-lg font-semibold">Add post</h2>
-        <ActionForm
-          action={createSocialPostAction}
-          replaceOnSuccess
-          className="mt-4 grid gap-3 sm:grid-cols-2"
-        >
-          <SelectField
-            label="Platform"
-            name="platform"
-            options={SOCIAL_PLATFORMS.map((p) => [p, SOCIAL_PLATFORM_LABELS[p]])}
-            defaultValue="linkedin"
-          />
-          <TextField
-            label="Published date"
-            name="publishedDate"
-            type="date"
-            required
-            defaultValue={todayIso()}
-          />
-          <TextField
-            label="Post URL"
-            name="postUrl"
-            type="url"
-            required
-            hint="https://www.linkedin.com/posts/..."
-            className="col-span-full"
-          />
-          <TextField
-            label="Image path or storage key (optional)"
-            name="imageStorageKey"
-            hint="For example /images/commercial/hero-tower.jpg"
-            className="col-span-full"
-          />
-          <TextArea label="Caption" name="caption" rows={3} required className="col-span-full" />
-          <div>
-            <SubmitButton>Publish post</SubmitButton>
-          </div>
-        </ActionForm>
+        <AdminSocialPostForm
+          today={todayIso()}
+          platformOptions={SOCIAL_PLATFORMS.map((p) => [p, SOCIAL_PLATFORM_LABELS[p]])}
+        />
       </section>
 
       <section className="panel mt-6">

@@ -326,6 +326,12 @@ export function PropertyForm({
         defaultChecked={property?.isFeatured}
         className="col-span-full"
       />
+      <CheckField
+        label="Active (visible on public site when published)"
+        name="isActive"
+        defaultChecked={property?.isActive ?? true}
+        className="col-span-full"
+      />
       <div>
         <SubmitButton>{property ? "Save details" : "Create draft"}</SubmitButton>
       </div>

@@ -122,11 +122,12 @@ export async function reindexPublicKnowledge(db: Database): Promise<{ indexed: n
       description: properties.description,
       publicTenantSummary: properties.publicTenantSummary,
       publishStatus: properties.publishStatus,
+      isActive: properties.isActive,
     })
     .from(properties);
 
   for (const p of allProps) {
-    const isPub = p.publishStatus === "published";
+    const isPub = p.publishStatus === "published" && p.isActive;
     await upsertKnowledgeSource(db, {
       kind: "property",
       referenceId: p.id,

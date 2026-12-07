@@ -76,17 +76,24 @@ export default async function Properties({ searchParams }: PageProps<"/admin/pro
                   </td>
                   <td className="px-4 py-3">{row.location}</td>
                   <td className="px-4 py-3">
-                    <span
-                      className={`inline-block rounded-md px-2 py-0.5 text-xs font-semibold ${
-                        row.status === "published"
-                          ? "bg-teal/12 text-teal"
-                          : row.status === "draft"
-                            ? "bg-sand text-ink"
-                            : "bg-stone/60 text-muted"
-                      }`}
-                    >
-                      {titleCase(row.status)}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span
+                        className={`inline-block rounded-md px-2 py-0.5 text-xs font-semibold ${
+                          row.status === "published"
+                            ? "bg-teal/12 text-teal"
+                            : row.status === "draft"
+                              ? "bg-sand text-ink"
+                              : "bg-stone/60 text-muted"
+                        }`}
+                      >
+                        {titleCase(row.status)}
+                      </span>
+                      {!row.isActive && (
+                        <span className="bg-stone/70 text-muted inline-block rounded-md px-2 py-0.5 text-xs font-semibold">
+                          Hidden
+                        </span>
+                      )}
+                    </div>
                   </td>
                   <td className="px-4 py-3 tabular-nums">{row.open}</td>
                   <td className="px-4 py-3 tabular-nums">{row.delivered}</td>

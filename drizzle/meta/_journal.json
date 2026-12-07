@@ -43,6 +43,20 @@
       "when": 1796626434190,
       "tag": "0005_v2_meeting3_updates",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796637603005,
+      "tag": "0006_v3_delivery_covered_attribution",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796639875638,
+      "tag": "0007_property_is_active",
+      "breakpoints": true
     }
   ]
 }

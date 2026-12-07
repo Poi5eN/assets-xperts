@@ -14,61 +14,60 @@ export default function ContactPage() {
   const waHref = whatsappUrl(phone, site.whatsappGeneralMessage);
 
   return (
-    <main id="main" className="shell grid gap-10 py-10 lg:grid-cols-12 lg:py-14">
-      <div className="flex flex-col gap-6 lg:col-span-6">
-        <h1 className="display text-4xl sm:text-5xl">
-          {contactCopy.title} <span className="font-bold">{contactCopy.titleBold}</span>
-        </h1>
+    <main id="main" className="shell flex min-h-[calc(100dvh-4.5rem)] items-center py-6 lg:py-8">
+      <div className="grid w-full items-stretch gap-8 lg:grid-cols-12">
+        <div className="flex flex-col justify-between gap-5 lg:col-span-6">
+          <h1 className="display text-3xl sm:text-4xl lg:text-5xl">
+            {contactCopy.title} <span className="font-bold">{contactCopy.titleBold}</span>
+          </h1>
 
-        {/* Illustrative stock photo of a commercial meeting space (not presented as our team) */}
-        <div className="bg-stone border-line relative aspect-[16/10] overflow-hidden rounded-lg border">
-          <Image
-            src="/images/commercial/meeting-room.jpg"
-            alt="Illustrative commercial meeting room"
-            fill
-            priority
-            sizes="(min-width: 1024px) 50vw, 100vw"
-            className="object-cover"
-          />
-        </div>
-
-        {(phone || email || waHref) && (
-          <div className="bg-sand border-line flex flex-col gap-3 rounded-lg border p-6">
-            <h2 className="text-sm font-semibold">Direct desk</h2>
-            {phone && (
-              <a
-                href={`tel:${phone.replace(/\s+/g, "")}`}
-                className="text-teal inline-flex items-center gap-2 font-medium hover:underline"
-              >
-                <PhoneIcon className="size-4" />
-                <span>{phone}</span>
-              </a>
-            )}
-            {email && (
-              <a
-                href={`mailto:${email}`}
-                className="text-teal inline-flex items-center gap-2 font-medium hover:underline"
-              >
-                <MailIcon className="size-4" />
-                <span>{email}</span>
-              </a>
-            )}
-            {waHref && (
-              <a
-                href={waHref}
-                target="_blank"
-                rel="noreferrer"
-                className="btn btn-primary mt-2 self-start"
-              >
-                {site.whatsappLabel}
-              </a>
-            )}
+          {/* Illustrative stock photo of a commercial meeting space (not presented as our team) */}
+          <div className="bg-stone border-line relative min-h-[260px] flex-1 overflow-hidden rounded-xl border lg:min-h-[340px]">
+            <Image
+              src="/images/commercial/meeting-room.jpg"
+              alt="Illustrative commercial meeting room"
+              fill
+              priority
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              className="object-cover"
+            />
           </div>
-        )}
-      </div>
-      <div className="lg:col-span-6">
-        <div className="panel bg-sand">
-          <EnquiryForm />
+
+          {(phone || email || waHref) && (
+            <div className="bg-sand border-line flex flex-wrap items-center justify-between gap-3 rounded-xl border px-5 py-3.5">
+              <div className="flex flex-wrap items-center gap-4 text-sm">
+                <span className="text-muted text-xs font-semibold">Direct desk:</span>
+                {phone && (
+                  <a
+                    href={`tel:${phone.replace(/\s+/g, "")}`}
+                    className="text-teal inline-flex items-center gap-1.5 font-medium hover:underline"
+                  >
+                    <PhoneIcon className="size-3.5" />
+                    <span>{phone}</span>
+                  </a>
+                )}
+                {email && (
+                  <a
+                    href={`mailto:${email}`}
+                    className="text-teal inline-flex items-center gap-1.5 font-medium hover:underline"
+                  >
+                    <MailIcon className="size-3.5" />
+                    <span>{email}</span>
+                  </a>
+                )}
+              </div>
+              {waHref && (
+                <a href={waHref} target="_blank" rel="noreferrer" className="btn btn-primary">
+                  {site.whatsappLabel}
+                </a>
+              )}
+            </div>
+          )}
+        </div>
+        <div className="flex items-center lg:col-span-6">
+          <div className="panel bg-sand w-full p-5 sm:p-6">
+            <EnquiryForm compact />
+          </div>
         </div>
       </div>
     </main>

@@ -38,6 +38,7 @@ export async function listAdminProperties(
       name: properties.name,
       slug: properties.slug,
       status: properties.publishStatus,
+      isActive: properties.isActive,
       location: locations.name,
       updatedAt: properties.updatedAt,
       validUntil: properties.listingValidUntil,
