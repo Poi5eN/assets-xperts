@@ -86,6 +86,29 @@ export const attributeDefinitions = pgTable(
 
 export type AttributeValues = Record<string, string | number | boolean>;
 
+export type SaleDealSummary = {
+  tenantName?: string;
+  tenantNamePublic?: boolean;
+  tenantBrief?: string;
+  tenantBriefPublic?: boolean;
+  minAreaSqft?: number;
+  maxAreaSqft?: number;
+  areaPublic?: boolean;
+  monthlyRent?: number;
+  monthlyRentPublic?: boolean;
+  securityDeposit?: string;
+  securityDepositPublic?: boolean;
+  leaseTenureYears?: number;
+  leaseTenurePublic?: boolean;
+  lockInYears?: number;
+  lockInPublic?: boolean;
+  escalation?: string;
+  escalationPublic?: boolean;
+  askingPrice?: number;
+  askingPricePublic?: boolean;
+  showRoi?: boolean;
+};
+
 /** A physical asset. What is offered on it, and what was completed, live in child tables. */
 export const properties = pgTable(
   "properties",
@@ -124,6 +147,12 @@ export const properties = pgTable(
     preLeased: boolean().notNull().default(false),
     /** Optional public tenant description (e.g. "Multinational technology occupier"); never confidential identity without consent. */
     publicTenantSummary: text(),
+    /** Lease/building bullet lists (Slices 6 & 7). */
+    connectivity: text().array().notNull().default([]),
+    nearbyTenants: text().array().notNull().default([]),
+    features: text().array().notNull().default([]),
+    /** Pre-leased sale deal summary with per-field public switches (Slice 7). */
+    saleDealSummary: jsonb().$type<SaleDealSummary>(),
     /** Optimistic concurrency token for admin edits. */
     version: integer().notNull().default(1),
     createdBy: uuid().references(() => users.id, { onDelete: "set null" }),
@@ -153,7 +182,10 @@ export const offerings = pgTable(
     status: offeringStatus().notNull().default("available"),
     /** For example "3rd floor" or "Entire building". */
     unitLabel: text().notNull(),
+    floorLabel: text(),
     areaSqft: integer().notNull(),
+    superAreaSqft: integer(),
+    carpetAreaSqft: integer(),
     priceAmount: numeric({ precision: 14, scale: 2, mode: "number" }),
     priceBasis: priceBasis(),
     /** When false the public sees "Price on request" and never receives the amount. */
@@ -193,8 +225,14 @@ export const deliveries = pgTable(
       .unique()
       .references(() => offerings.id, { onDelete: "set null" }),
     outcome: deliveryOutcome().notNull(),
+    outcomes: text().array().notNull().default([]),
     completedOn: date({ mode: "string" }).notNull(),
     areaSqft: integer().notNull(),
+    floorLabel: text(),
+    clientName: text(),
+    clientNamePublic: boolean().notNull().default(false),
+    storyLine: text(),
+    videoUrls: text().array().notNull().default([]),
     headline: text(),
     mediaId: uuid().references((): AnyPgColumn => propertyMedia.id, { onDelete: "set null" }),
     isPublic: boolean().notNull().default(true),

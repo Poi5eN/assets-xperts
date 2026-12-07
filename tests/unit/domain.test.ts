@@ -4,7 +4,13 @@ import { agreementInput } from "@/modules/agreements/validation";
 import { hashPassword, verifyPassword } from "@/modules/auth/password";
 import { can } from "@/modules/auth/policy";
 import { enquiryInput } from "@/modules/enquiries/validation";
-import { missingForPublish, nextStatuses, type ReadinessInput } from "@/modules/listings/domain";
+import {
+  buildDeliveryStory,
+  calculateGrossYield,
+  missingForPublish,
+  nextStatuses,
+  type ReadinessInput,
+} from "@/modules/listings/domain";
 import { offeringInput, parseAttributes, sectionFilters } from "@/modules/listings/validation";
 import { formatInr, formatPrice, slugify, todayIso } from "@/modules/shared/format";
 
@@ -12,6 +18,7 @@ const ready: ReadinessInput = {
   summary: "Office floor near the metro",
   photoCount: 2,
   hasCover: true,
+  hasCoordinates: true,
   openOfferings: 1,
   openSaleOfferings: 0,
   preLeased: false,
@@ -24,10 +31,36 @@ const missing = (change: Partial<ReadinessInput>) =>
 describe("publish rules", () => {
   it("passes a complete listing", () => expect(missing({})).toEqual([]));
 
-  it("needs a summary, a cover photo, something to show and a recorded basis", () => {
+  it("needs a summary, a cover photo, coordinates, something to show and a recorded basis", () => {
     expect(
-      missing({ summary: "  ", hasCover: false, openOfferings: 0, agreement: "missing" }),
-    ).toEqual(["summary", "photos", "offer", "basis"]);
+      missing({
+        summary: "  ",
+        hasCover: false,
+        hasCoordinates: false,
+        openOfferings: 0,
+        agreement: "missing",
+      }),
+    ).toEqual(["summary", "photos", "coordinates", "offer", "basis"]);
+  });
+
+  it("refuses publishing without location coordinates", () => {
+    expect(missing({ hasCoordinates: false })).toEqual(["coordinates"]);
+  });
+
+  it("calculates gross yield at asking price from monthly rent and price", () => {
+    expect(calculateGrossYield(250_000, 50_000_000)).toBe(6);
+    expect(calculateGrossYield(0, 50_000_000)).toBeNull();
+    expect(calculateGrossYield(250_000, null)).toBeNull();
+  });
+
+  it("builds delivery story lines from outcomes and client name", () => {
+    expect(buildDeliveryStory(["leased"], "Acme Corp")).toBe("Leased to Acme Corp.");
+    expect(buildDeliveryStory(["leased", "sold"], "Acme Corp")).toBe(
+      "Leased to Acme Corp and sold as a pre-leased asset.",
+    );
+    expect(buildDeliveryStory(["interiors"], "Barbeque Nation")).toBe(
+      "Interiors designed and built for Barbeque Nation.",
+    );
   });
 
   it("requires pre-leased status before a sale offering can publish", () => {

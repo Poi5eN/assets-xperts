@@ -5,12 +5,16 @@ import { useEffect, useRef, useState } from "react";
 
 import { ArrowRightIcon, XIcon } from "@/components/ui/icons";
 import { ASSISTANT_COPY } from "@/modules/assistant/domain";
+import { AUDIENCES } from "@/modules/enquiries/validation";
 
 const STARTER_PROMPTS = [
   "Offices for lease in Gurugram",
   "Pre-leased buildings for sale",
   "How does an owner MOU work?",
 ] as const;
+
+const FALLBACK_WHATSAPP_URL =
+  "https://wa.me/?text=Hi%20Assets%20Xperts%2C%20I%20found%20you%20on%20your%20website%20and%20would%20like%20to%20talk%20about%20commercial%20space.";
 
 type SourceLink = { title: string; url: string; asOfDate?: string | null };
 
@@ -136,17 +140,36 @@ export function FloatingAssistantControl({ whatsappHref }: { whatsappHref: strin
 
           <div ref={listRef} className="bg-sand flex-1 space-y-3 overflow-y-auto p-4 text-sm">
             {turns.length === 1 && (
-              <div className="flex flex-wrap gap-1.5">
-                {STARTER_PROMPTS.map((prompt) => (
-                  <button
-                    key={prompt}
-                    type="button"
-                    onClick={() => void askQuestion(prompt)}
-                    className="border-line bg-paper text-ink hover:border-teal hover:text-teal cursor-pointer rounded-full border px-3 py-1.5 text-xs font-medium transition-colors"
-                  >
-                    {prompt}
-                  </button>
-                ))}
+              <div className="space-y-2.5">
+                <div>
+                  <p className="text-muted mb-1.5 text-xs font-medium">I am a…</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {AUDIENCES.map(([, label]) => (
+                      <button
+                        key={label}
+                        type="button"
+                        onClick={() =>
+                          void askQuestion(`I am a ${label}. What can you help me with?`)
+                        }
+                        className="border-line bg-paper text-ink hover:border-teal hover:text-teal cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium transition-colors"
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {STARTER_PROMPTS.map((prompt) => (
+                    <button
+                      key={prompt}
+                      type="button"
+                      onClick={() => void askQuestion(prompt)}
+                      className="border-line bg-paper text-ink hover:border-teal hover:text-teal cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium transition-colors"
+                    >
+                      {prompt}
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
             {turns.map((turn) => (
@@ -244,27 +267,16 @@ export function FloatingAssistantControl({ whatsappHref }: { whatsappHref: strin
             <span>Chat with assistant</span>
             <ArrowRightIcon className="size-4" />
           </button>
-          {whatsappHref ? (
-            <a
-              href={whatsappHref}
-              target="_blank"
-              rel="noreferrer"
-              onClick={() => setMenuOpen(false)}
-              className="btn btn-primary w-full justify-between"
-            >
-              <span>Chat on WhatsApp</span>
-              <ArrowRightIcon className="size-4" />
-            </a>
-          ) : (
-            <Link
-              href="/contact"
-              onClick={() => setMenuOpen(false)}
-              className="btn btn-primary w-full justify-between"
-            >
-              <span>Send an enquiry</span>
-              <ArrowRightIcon className="size-4" />
-            </Link>
-          )}
+          <a
+            href={whatsappHref || FALLBACK_WHATSAPP_URL}
+            target="_blank"
+            rel="noreferrer"
+            onClick={() => setMenuOpen(false)}
+            className="btn btn-primary w-full justify-between"
+          >
+            <span>Chat on WhatsApp</span>
+            <ArrowRightIcon className="size-4" />
+          </a>
         </div>
       )}
 

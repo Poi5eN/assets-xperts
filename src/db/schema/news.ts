@@ -15,6 +15,7 @@ import { users } from "./auth";
 import { id, timestamps } from "./columns";
 
 export const newsStatus = pgEnum("news_status", ["new", "draft", "published", "rejected"]);
+export const newsContentType = pgEnum("news_content_type", ["news", "article"]);
 export const subscriberChannel = pgEnum("subscriber_channel", ["email", "whatsapp", "sms"]);
 export const broadcastStatus = pgEnum("broadcast_status", ["draft", "queued", "sent", "failed"]);
 
@@ -35,11 +36,15 @@ export const newsItems = pgTable(
   {
     id: id(),
     sourceId: uuid().references(() => newsSources.id, { onDelete: "set null" }),
+    contentType: newsContentType().notNull().default("news"),
     sourceName: text().notNull(),
-    originalUrl: text().notNull().unique(),
+    originalUrl: text().unique(),
     headline: text().notNull(),
     sourcePublishedAt: timestamp({ withTimezone: true }).notNull(),
     summary: text().notNull(),
+    body: text(),
+    coverImageKey: text(),
+    authorName: text(),
     ourNote: text(),
     tags: text().array().notNull().default([]),
     status: newsStatus().notNull().default("draft"),

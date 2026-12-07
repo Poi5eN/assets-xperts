@@ -2,7 +2,7 @@ import type { Section } from "@/modules/listings/domain";
 
 export const site = {
   name: "Assets Xperts",
-  tagline: "Building Assets",
+  tagline: "We manage commercial assets.",
   logoSrc: "/brand/assets-xperts-logo.svg",
   region: "Delhi NCR",
   description: "Commercial asset management, leasing and sale of pre-leased assets in Delhi NCR.",
@@ -13,29 +13,31 @@ export const site = {
 } as const;
 
 export const holdingCopy = {
-  title: "Assets Xperts. Building Assets.",
+  title: "Assets Xperts. We manage commercial assets.",
   subtitle:
     "We manage, lease and sell commercial property in Delhi NCR. Our new website is on its way.",
 } as const;
 
 export const navLinks = [
+  { href: "/about", label: "About" },
   { href: "/delivered", label: "Delivered" },
   { href: "/lease", label: "For lease" },
   { href: "/sale", label: "For sale" },
-  { href: "/about", label: "About" },
   { href: "/insights", label: "Insights" },
+  { href: "/social", label: "Social media" },
   { href: "/contact", label: "Contact" },
 ] as const;
 
 export const footerColumns = {
   explore: [
+    { href: "/about", label: "About" },
     { href: "/delivered", label: "Delivered" },
     { href: "/lease", label: "For lease" },
     { href: "/sale", label: "For sale" },
-    { href: "/insights", label: "Insights" },
   ],
   company: [
-    { href: "/about", label: "About" },
+    { href: "/insights", label: "Insights" },
+    { href: "/social", label: "Social media" },
     { href: "/contact", label: "Contact" },
     { href: "/privacy", label: "Privacy" },
     { href: "/privacy#terms", label: "Terms" },

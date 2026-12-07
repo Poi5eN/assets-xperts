@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import type { SaleDealSummary } from "@/db/schema";
 import {
   checkbox,
   optionalDate,
@@ -11,6 +12,40 @@ import {
 
 const thisYear = new Date().getUTCFullYear();
 const maxArea = 100_000_000;
+
+const listLines = z.preprocess(
+  (v) =>
+    Array.isArray(v)
+      ? v
+      : typeof v === "string"
+        ? v
+            .split(/\r?\n/)
+            .map((s) => s.trim())
+            .filter(Boolean)
+        : [],
+  z.array(z.string().max(160)).max(24),
+);
+
+export function parseGoogleMapsCoords(url: string): { latitude: number; longitude: number } | null {
+  const clean = url.trim();
+  if (!clean) return null;
+  const match =
+    clean.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/) ??
+    clean.match(/[?&](?:q|ll)=(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/) ??
+    clean.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/);
+  if (!match) return null;
+  const latitude = Number(match[1]);
+  const longitude = Number(match[2]);
+  if (
+    !Number.isFinite(latitude) ||
+    !Number.isFinite(longitude) ||
+    Math.abs(latitude) > 90 ||
+    Math.abs(longitude) > 180
+  ) {
+    return null;
+  }
+  return { latitude, longitude };
+}
 
 export const propertyInput = z
   .object({
@@ -27,6 +62,9 @@ export const propertyInput = z
     totalAreaSqft: optionalInt(1, maxArea),
     yearBuilt: optionalInt(1850, thisYear + 10),
     floors: optionalInt(1, 200),
+    connectivity: listLines.default([]),
+    nearbyTenants: listLines.default([]),
+    features: listLines.default([]),
     isFeatured: checkbox,
     preLeased: checkbox,
     publicTenantSummary: optionalText(200),
@@ -42,7 +80,10 @@ export const offeringInput = z
   .object({
     kind: z.enum(["lease", "sale"]),
     unitLabel: requiredText(80, "Unit"),
+    floorLabel: optionalText(60),
     areaSqft: z.coerce.number().int("Enter a whole number.").min(1, "Enter the area.").max(maxArea),
+    superAreaSqft: optionalInt(1, maxArea),
+    carpetAreaSqft: optionalInt(1, maxArea),
     priceAmount: optionalNumber(1, 999_999_999_999),
     priceBasis: z.preprocess(
       (v) => (v === "" || v === undefined ? null : v),
@@ -75,6 +116,10 @@ export const deliveryInput = z.object({
   outcome: z.enum(["leased", "sold", "asset_managed", "interiors"]),
   completedOn: z.iso.date("Enter the completion date."),
   areaSqft: z.coerce.number().int("Enter a whole number.").min(1, "Enter the area.").max(maxArea),
+  floorLabel: optionalText(60).optional(),
+  clientName: optionalText(120).optional(),
+  clientNamePublic: checkbox.optional(),
+  storyLine: optionalText(220).optional(),
   headline: optionalText(160),
   mediaId: z
     .preprocess((v) => (v === "" || v === undefined ? null : v), z.uuid().nullable())
@@ -90,6 +135,46 @@ export type AttributeDefinition = {
   dataType: "text" | "number" | "boolean";
   unit: string | null;
 };
+
+export function parseSaleDealSummary(data: FormData): SaleDealSummary | null {
+  const str = (k: string) => {
+    const raw = data.get(k);
+    return typeof raw === "string" && raw.trim() ? raw.trim() : undefined;
+  };
+  const num = (k: string) => {
+    const raw = str(k);
+    if (!raw) return undefined;
+    const n = Number(raw);
+    return Number.isFinite(n) && n > 0 ? n : undefined;
+  };
+  const bool = (k: string) => data.get(k) === "on" || data.get(k) === "true";
+
+  const summary: SaleDealSummary = {
+    tenantName: str("deal.tenantName"),
+    tenantNamePublic: bool("deal.tenantNamePublic"),
+    tenantBrief: str("deal.tenantBrief"),
+    tenantBriefPublic: bool("deal.tenantBriefPublic"),
+    minAreaSqft: num("deal.minAreaSqft"),
+    maxAreaSqft: num("deal.maxAreaSqft"),
+    areaPublic: bool("deal.areaPublic"),
+    monthlyRent: num("deal.monthlyRent"),
+    monthlyRentPublic: bool("deal.monthlyRentPublic"),
+    securityDeposit: str("deal.securityDeposit"),
+    securityDepositPublic: bool("deal.securityDepositPublic"),
+    leaseTenureYears: num("deal.leaseTenureYears"),
+    leaseTenurePublic: bool("deal.leaseTenurePublic"),
+    lockInYears: num("deal.lockInYears"),
+    lockInPublic: bool("deal.lockInPublic"),
+    escalation: str("deal.escalation"),
+    escalationPublic: bool("deal.escalationPublic"),
+    askingPrice: num("deal.askingPrice"),
+    askingPricePublic: bool("deal.askingPricePublic"),
+    showRoi: bool("deal.showRoi"),
+  };
+
+  const hasValue = Object.entries(summary).some(([, v]) => v !== undefined && v !== false);
+  return hasValue ? summary : null;
+}
 
 /**
  * Turns `attr.<key>` form fields into the stored object. Unknown keys are ignored and

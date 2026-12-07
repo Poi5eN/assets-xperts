@@ -10,6 +10,7 @@ import {
   properties,
   propertyMedia,
   type AttributeValues,
+  type SaleDealSummary,
 } from "@/db/schema";
 import { getAgreementState } from "@/modules/agreements/service";
 import { recordAudit } from "@/modules/audit/log";
@@ -49,7 +50,7 @@ export async function lockProperty(tx: Transaction, propertyId: string) {
 export async function readinessInput(db: Executor, propertyId: string): Promise<ReadinessInput> {
   const property = await db.query.properties.findFirst({
     where: eq(properties.id, propertyId),
-    columns: { summary: true, preLeased: true },
+    columns: { summary: true, preLeased: true, latitude: true, longitude: true },
   });
   if (!property) throw new DomainError("That property no longer exists.", "not_found");
   // Sequential on purpose: a transaction runs on a single connection.
@@ -78,6 +79,7 @@ export async function readinessInput(db: Executor, propertyId: string): Promise<
     summary: property.summary,
     photoCount,
     hasCover: coverCount > 0,
+    hasCoordinates: property.latitude !== null && property.longitude !== null,
     openOfferings,
     openSaleOfferings,
     preLeased: property.preLeased,
@@ -133,13 +135,21 @@ export async function createProperty(
   actor: Actor,
   input: PropertyInput,
   attributes: AttributeValues = {},
+  saleDealSummary: SaleDealSummary | null = null,
 ): Promise<{ id: string; slug: string }> {
   assertCan(actor, "listing:write");
   return db.transaction(async (tx) => {
     const slug = await uniqueSlug(tx, input.name);
     const [created] = await tx
       .insert(properties)
-      .values({ ...input, attributes, slug, createdBy: actor.id, updatedBy: actor.id })
+      .values({
+        ...input,
+        attributes,
+        saleDealSummary,
+        slug,
+        createdBy: actor.id,
+        updatedBy: actor.id,
+      })
       .returning({ id: properties.id, slug: properties.slug });
     await recordAudit(tx, {
       actorId: actor.id,
@@ -158,6 +168,7 @@ export async function updateProperty(
   expectedVersion: number,
   input: PropertyInput,
   attributes: AttributeValues,
+  saleDealSummary: SaleDealSummary | null = null,
 ): Promise<void> {
   assertCan(actor, "listing:write");
   await db.transaction(async (tx) => {
@@ -170,7 +181,13 @@ export async function updateProperty(
     }
     await tx
       .update(properties)
-      .set({ ...input, attributes, version: current.version + 1, updatedBy: actor.id })
+      .set({
+        ...input,
+        attributes,
+        saleDealSummary,
+        version: current.version + 1,
+        updatedBy: actor.id,
+      })
       .where(eq(properties.id, propertyId));
     await assertStillPublishable(tx, propertyId);
     const changed = (Object.keys(input) as (keyof PropertyInput)[]).filter(

@@ -6,7 +6,6 @@ import { Suspense } from "react";
 import { AvailableTabs } from "@/components/property/available-tabs";
 import { DeliveredStrip } from "@/components/property/delivered-strip";
 import { OwnerJourney } from "@/components/property/owner-journey";
-import { ValuePillars } from "@/components/property/value-pillars";
 import { ArrowDownIcon, ArrowRightIcon } from "@/components/ui/icons";
 import {
   DeliveredStripSkeleton,
@@ -117,15 +116,25 @@ async function HomeInsightsSection({
                   <h3 className="mt-2.5 text-lg font-semibold leading-snug">{brief.headline}</h3>
                   <p className="text-muted mt-2 text-sm leading-relaxed">{brief.summary}</p>
                 </div>
-                <a
-                  href={brief.originalUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-teal hover:text-teal-dark group inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4"
-                >
-                  <span>Read at {brief.sourceName}</span>
-                  <ArrowRightIcon className="size-3.5 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5" />
-                </a>
+                {brief.originalUrl ? (
+                  <a
+                    href={brief.originalUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-teal hover:text-teal-dark group inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4"
+                  >
+                    <span>Read at {brief.sourceName}</span>
+                    <ArrowRightIcon className="size-3.5 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5" />
+                  </a>
+                ) : (
+                  <Link
+                    href="/insights"
+                    className="text-teal hover:text-teal-dark group inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4"
+                  >
+                    <span>Read article</span>
+                    <ArrowRightIcon className="size-3.5 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5" />
+                  </Link>
+                )}
               </article>
             </Reveal>
           </li>
@@ -273,13 +282,8 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 5. Built around four commitments: interactive editorial index */}
-      <ValuePillars />
-
-      {/* 6. How it works for owners: interactive connected user journey */}
-      <div className="border-line border-t">
-        <OwnerJourney surface="paper" headingId="owner-steps-h" />
-      </div>
+      {/* 5. How it works for owners: interactive connected user journey */}
+      <OwnerJourney surface="paper" headingId="owner-steps-h" />
 
       {/* 7. Delivered strip: streamed independently */}
       <Suspense fallback={<DeliveredStripSkeleton />}>

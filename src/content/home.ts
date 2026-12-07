@@ -8,49 +8,6 @@ export const homeCopy = {
     secondaryCta: { label: "Have a building? Talk to us", href: "/contact" },
     scrollCue: "See available buildings",
   },
-  pillars: {
-    title: "Built around",
-    boldSuffix: "four commitments",
-    subtitle: "How we operate across the life of every commercial building.",
-    items: [
-      {
-        id: "direct",
-        title: "Owned or owner-authorised",
-        short: "Every building is ours or under a signed owner MOU.",
-        detail:
-          "We do not run a public listing board. Every office, retail floor or warehouse on our site is owned directly by us or managed on the owner's formal authority.",
-        ctaLabel: "How our model works",
-        ctaHref: "/about",
-      },
-      {
-        id: "ready",
-        title: "Prepared for occupiers",
-        short: "Upgraded lobbies, power backup and custom fit-outs.",
-        detail:
-          "Before a floor goes to market, we fix building services, common areas and fit-out readiness so incoming teams can inspect clean space and move in fast.",
-        ctaLabel: "Browse spaces for lease",
-        ctaHref: "/lease",
-      },
-      {
-        id: "brokers",
-        title: "Brokers as partners",
-        short: "Direct specs, prompt inspections and clear terms.",
-        detail:
-          "We work alongside Delhi NCR leasing and capital-markets brokers. Bring your client to any building on our roster with one point of contact.",
-        ctaLabel: "Partner with our desk",
-        ctaHref: "/contact",
-      },
-      {
-        id: "preleased",
-        title: "Leased before we sell",
-        short: "Every building for sale already carries an active tenant.",
-        detail:
-          "Investors evaluate operating, income-producing commercial properties rather than empty shells — with leases and building management already in place.",
-        ctaLabel: "View pre-leased sales",
-        ctaHref: "/sale",
-      },
-    ],
-  },
   audiences: [
     {
       title: "Looking for space",

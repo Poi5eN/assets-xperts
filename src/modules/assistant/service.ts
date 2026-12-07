@@ -26,6 +26,7 @@ import {
   ASSISTANT_COPY,
   ASSISTANT_LIMITS,
   classifyQuestion,
+  detectOutOfRegionCity,
   redactPii,
   validateAnswerLinks,
 } from "./domain";
@@ -261,8 +262,10 @@ export async function handleVisitorQuestion(
     };
   }
 
+  const outOfRegion = detectOutOfRegionCity(input.message);
   const hints = parseListingHints(input.message);
-  const listings = intent === "structured_listing" ? await searchListingsTool(db, hints) : [];
+  const listings =
+    !outOfRegion && intent === "structured_listing" ? await searchListingsTool(db, hints) : [];
   const chunks = await retrieveHybridChunks(db, input.message);
 
   const generated = await generateGroundedAnswer({

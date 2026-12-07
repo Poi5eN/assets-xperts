@@ -1,6 +1,6 @@
 import "server-only";
 
-import { ASSISTANT_COPY, ASSISTANT_LIMITS } from "./domain";
+import { ASSISTANT_COPY, ASSISTANT_LIMITS, detectOutOfRegionCity } from "./domain";
 import type { RetrievedChunk } from "./retrieval";
 import type { ListingToolItem } from "./tools";
 
@@ -15,9 +15,11 @@ export type AssistantModelResult = {
 
 const SYSTEM_PROMPT = [
   "You are the Assets Xperts website assistant.",
-  "Assets Xperts is a commercial asset manager in Delhi NCR; it is not a broker or consultant. Brokers are channel partners.",
+  "Assets Xperts manages commercial assets across Delhi, Gurugram and Noida: acquiring and upgrading buildings, designing and building interiors, leasing through broker and corporate networks, managing operations, and selling pre-leased assets.",
   "Answer ONLY from the provided listings and approved knowledge chunks.",
-  "Never invent properties, prices, yields, addresses or owner terms. If information is missing, say you do not have it and offer to connect the visitor with the team.",
+  "If a location is outside Delhi, Gurugram and Noida (for example Mumbai or BKC), say clearly we do not have properties there and never list Gurugram or Noida properties as matching that city.",
+  "Answer every part of a multi-part question; for market rent questions without a dated uploaded document, say 'I don't have current figures for that; our team can help.'",
+  "Never invent properties, prices, yields, addresses or owner terms.",
   "Keep answers concise (under 140 words) and cite source titles.",
 ].join(" ");
 
@@ -91,17 +93,36 @@ export async function generateGroundedAnswer(params: {
 
   // Deterministic grounded synthesizer when no external LLM key is configured
   const q = params.question.toLowerCase();
-  if (
-    /\b(mumbai|bkc|bangalore|bengaluru|pune|hyderabad|chennai|kolkata)\b/i.test(q) &&
-    params.listings.length === 0
-  ) {
+  const outOfRegion = detectOutOfRegionCity(params.question);
+  const asksMarketRent = /\b(rent|rental|rate|asking rate|market rate)\b/i.test(q);
+  const hasMarketDoc = params.chunks.some((c) =>
+    /\b(rent|psf|per sq|cyber city|market)\b/i.test(c.text),
+  );
+
+  if (outOfRegion) {
+    const parts = [
+      `We don't have anything in ${outOfRegion}. We work in Delhi, Gurugram and Noida.`,
+    ];
+    if (asksMarketRent && !hasMarketDoc) {
+      parts.push("I don't have current market rent figures for that; our team can help.");
+    }
     return {
-      answer:
-        "We don't have properties listed in that city. Assets Xperts focuses on commercial property in Delhi NCR. Would you like to speak to our team?",
+      answer: parts.join(" "),
       model: "grounded-deterministic-v1",
       inputTokens: Math.ceil(contextText.length / 4),
       cachedTokens: 0,
-      outputTokens: 32,
+      outputTokens: 38,
+      costUsd: 0,
+    };
+  }
+
+  if (asksMarketRent && !hasMarketDoc && params.listings.length === 0) {
+    return {
+      answer: "I don't have current figures for that; our team can help.",
+      model: "grounded-deterministic-v1",
+      inputTokens: Math.ceil(contextText.length / 4),
+      cachedTokens: 0,
+      outputTokens: 16,
       costUsd: 0,
     };
   }

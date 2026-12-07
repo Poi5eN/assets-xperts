@@ -36,6 +36,13 @@
       "when": 1796033125135,
       "tag": "0004_watery_tattoo",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796626434190,
+      "tag": "0005_v2_meeting3_updates",
+      "breakpoints": true
     }
   ]
 }

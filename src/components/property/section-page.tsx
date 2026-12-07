@@ -5,11 +5,7 @@ import { Suspense } from "react";
 
 import { ListingsGridSkeleton } from "@/components/ui/loading";
 import { sections } from "@/content/site";
-import {
-  DELIVERY_OUTCOME_LABELS,
-  type DeliveryOutcome,
-  type Section,
-} from "@/modules/listings/domain";
+import { type Section } from "@/modules/listings/domain";
 import { listingsForSection } from "@/modules/listings/page-data";
 
 import { ListingCard } from "./listing-card";
@@ -27,16 +23,6 @@ async function SectionListingsBody({ section, search }: { section: Section; sear
       if (value !== undefined) query.set(key, String(value));
     }
     return `${copy.href}?${query}`;
-  };
-
-  const outcomeHref = (outcome?: DeliveryOutcome) => {
-    const query = new URLSearchParams();
-    if (filters.city) query.set("city", filters.city);
-    if (filters.type) query.set("type", filters.type);
-    if (filters.minArea) query.set("minArea", String(filters.minArea));
-    if (outcome) query.set("outcome", outcome);
-    const qs = query.toString();
-    return qs ? `${copy.href}?${qs}` : copy.href;
   };
 
   const clearParamHref = (omit: "city" | "type" | "minArea" | "outcome") => {
@@ -103,105 +89,64 @@ async function SectionListingsBody({ section, search }: { section: Section; sear
 
   return (
     <>
-      <div className="bg-sand border-line border-b pb-10">
-        <div className="shell">
-          {section === "delivered" && (
-            <div
-              className="flex flex-wrap gap-2"
-              role="navigation"
-              aria-label="Filter delivered projects by mandate type"
-            >
-              <Link
-                href={outcomeHref(undefined)}
-                className={`inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
-                  !filters.outcome
-                    ? "bg-teal text-white"
-                    : "bg-paper border-line text-ink hover:bg-stone border"
-                }`}
-              >
-                All outcomes
-              </Link>
-              {(Object.entries(DELIVERY_OUTCOME_LABELS) as [DeliveryOutcome, string][]).map(
-                ([outcome, label]) => (
-                  <Link
-                    key={outcome}
-                    href={outcomeHref(outcome)}
-                    className={`inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
-                      filters.outcome === outcome
-                        ? "bg-teal text-white"
-                        : "bg-paper border-line text-ink hover:bg-stone border"
-                    }`}
-                  >
-                    {label}
-                  </Link>
-                ),
+      {section !== "delivered" && (
+        <div className="bg-sand border-line border-b pb-10">
+          <div className="shell">
+            <div className="bg-paper border-line mt-4 rounded-lg border p-4">
+              <div className="hidden sm:block">{FilterForm}</div>
+              <details className="group sm:hidden" open={filtered}>
+                <summary className="flex min-h-11 cursor-pointer items-center justify-between text-sm font-semibold">
+                  <span>Filter properties</span>
+                  <span className="text-teal text-xs">
+                    {filtered ? (
+                      "Active"
+                    ) : (
+                      <>
+                        <span className="group-open:hidden">Show filters</span>
+                        <span className="hidden group-open:inline">Hide filters</span>
+                      </>
+                    )}
+                  </span>
+                </summary>
+                <div className="mt-3">{FilterForm}</div>
+              </details>
+
+              {filtered && (
+                <div className="border-line mt-4 flex flex-wrap items-center gap-2 border-t pt-3">
+                  <span className="text-muted text-xs font-medium">Active filters:</span>
+                  {filters.city && (
+                    <Link
+                      href={clearParamHref("city")}
+                      className="bg-sand hover:bg-stone inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium"
+                    >
+                      <span>City: {filters.city}</span>
+                      <span aria-hidden="true">✕</span>
+                    </Link>
+                  )}
+                  {filters.type && (
+                    <Link
+                      href={clearParamHref("type")}
+                      className="bg-sand hover:bg-stone inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium"
+                    >
+                      <span>Type: {filters.type}</span>
+                      <span aria-hidden="true">✕</span>
+                    </Link>
+                  )}
+                  {filters.minArea && (
+                    <Link
+                      href={clearParamHref("minArea")}
+                      className="bg-sand hover:bg-stone inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium tabular-nums"
+                    >
+                      <span>Min: {filters.minArea.toLocaleString("en-IN")} sq ft</span>
+                      <span aria-hidden="true">✕</span>
+                    </Link>
+                  )}
+                </div>
               )}
             </div>
-          )}
-
-          <div className="bg-paper border-line mt-4 rounded-2xl border p-4 shadow-sm">
-            <div className="hidden sm:block">{FilterForm}</div>
-            <details className="group sm:hidden" open={filtered}>
-              <summary className="flex min-h-11 cursor-pointer items-center justify-between text-sm font-semibold">
-                <span>Filter properties</span>
-                <span className="text-teal text-xs">
-                  {filtered ? (
-                    "Active"
-                  ) : (
-                    <>
-                      <span className="group-open:hidden">Show filters</span>
-                      <span className="hidden group-open:inline">Hide filters</span>
-                    </>
-                  )}
-                </span>
-              </summary>
-              <div className="mt-3">{FilterForm}</div>
-            </details>
-
-            {filtered && (
-              <div className="border-line mt-4 flex flex-wrap items-center gap-2 border-t pt-3">
-                <span className="text-muted text-xs font-medium">Active filters:</span>
-                {filters.outcome && (
-                  <Link
-                    href={clearParamHref("outcome")}
-                    className="bg-sand hover:bg-stone inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium"
-                  >
-                    <span>Outcome: {DELIVERY_OUTCOME_LABELS[filters.outcome]}</span>
-                    <span aria-hidden="true">✕</span>
-                  </Link>
-                )}
-                {filters.city && (
-                  <Link
-                    href={clearParamHref("city")}
-                    className="bg-sand hover:bg-stone inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium"
-                  >
-                    <span>City: {filters.city}</span>
-                    <span aria-hidden="true">✕</span>
-                  </Link>
-                )}
-                {filters.type && (
-                  <Link
-                    href={clearParamHref("type")}
-                    className="bg-sand hover:bg-stone inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium"
-                  >
-                    <span>Type: {filters.type}</span>
-                    <span aria-hidden="true">✕</span>
-                  </Link>
-                )}
-                {filters.minArea && (
-                  <Link
-                    href={clearParamHref("minArea")}
-                    className="bg-sand hover:bg-stone inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium tabular-nums"
-                  >
-                    <span>Min: {filters.minArea.toLocaleString("en-IN")} sq ft</span>
-                    <span aria-hidden="true">✕</span>
-                  </Link>
-                )}
-              </div>
-            )}
           </div>
         </div>
-      </div>
+      )}
 
       <section className="shell py-10 lg:py-14" aria-label="Results">
         <p className="text-muted text-sm font-medium" role="status">

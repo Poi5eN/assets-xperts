@@ -32,6 +32,7 @@ export type ReadinessInput = {
   summary: string | null;
   photoCount: number;
   hasCover: boolean;
+  hasCoordinates: boolean;
   openOfferings: number;
   openSaleOfferings: number;
   preLeased: boolean;
@@ -49,6 +50,11 @@ export function publishReadiness(input: ReadinessInput): ReadinessItem[] {
       key: "photos",
       label: "At least one photo, with a cover chosen",
       done: input.photoCount > 0 && input.hasCover,
+    },
+    {
+      key: "coordinates",
+      label: "Location coordinates (latitude and longitude) set",
+      done: input.hasCoordinates,
     },
     {
       key: "offer",
@@ -72,3 +78,46 @@ export function publishReadiness(input: ReadinessInput): ReadinessItem[] {
 
 export const missingForPublish = (input: ReadinessInput) =>
   publishReadiness(input).filter((item) => !item.done);
+
+/** Gross yield (%) = (annual rent / asking price) * 100. Computed on read, never stored. */
+export function calculateGrossYield(
+  monthlyRent: number | null | undefined,
+  askingPrice: number | null | undefined,
+): number | null {
+  if (
+    typeof monthlyRent !== "number" ||
+    typeof askingPrice !== "number" ||
+    !Number.isFinite(monthlyRent) ||
+    !Number.isFinite(askingPrice) ||
+    monthlyRent <= 0 ||
+    askingPrice <= 0
+  ) {
+    return null;
+  }
+  return Number((((monthlyRent * 12) / askingPrice) * 100).toFixed(2));
+}
+
+export function buildDeliveryStory(
+  outcomes: readonly DeliveryOutcome[],
+  clientName?: string | null,
+): string {
+  const target = clientName?.trim();
+  const has = (o: DeliveryOutcome) => outcomes.includes(o);
+  if (has("leased") && has("sold")) {
+    return target
+      ? `Leased to ${target} and sold as a pre-leased asset.`
+      : "Leased and sold as a pre-leased asset.";
+  }
+  if (has("interiors") && !has("leased") && !has("sold")) {
+    return target
+      ? `Interiors designed and built for ${target}.`
+      : "Interiors designed and built for occupier.";
+  }
+  if (has("sold") && !has("leased")) {
+    return target ? `Sold as a pre-leased asset for ${target}.` : "Sold as a pre-leased asset.";
+  }
+  if (has("asset_managed") && !has("leased")) {
+    return target ? `Asset managed for ${target}.` : "Asset managed under mandate.";
+  }
+  return target ? `Leased to ${target}.` : "Leased and delivered.";
+}

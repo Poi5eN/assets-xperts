@@ -11,6 +11,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     ["/admin/properties", "Properties", true],
     ["/admin/enquiries", "Enquiries", true],
     ["/admin/insights", "Insights", can(actor, "news:manage")],
+    ["/admin/social", "Social media", can(actor, "news:manage")],
     ["/admin/assistant", "Assistant", can(actor, "assistant:docs")],
     ["/admin/updates", "Updates", can(actor, "broadcast:send")],
     ["/admin/taxonomy", "Lists and fields", can(actor, "taxonomy:manage")],

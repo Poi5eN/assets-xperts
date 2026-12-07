@@ -133,6 +133,24 @@ function OfferingFields({ offering }: { offering?: Offering }) {
         defaultValue={offering?.areaSqft}
       />
       <TextField
+        label="Floor label"
+        name="floorLabel"
+        hint="e.g. 3rd floor or Whole building"
+        defaultValue={offering?.floorLabel}
+      />
+      <TextField
+        label="Super / covered area (sq ft)"
+        name="superAreaSqft"
+        type="number"
+        defaultValue={offering?.superAreaSqft}
+      />
+      <TextField
+        label="Carpet area (sq ft)"
+        name="carpetAreaSqft"
+        type="number"
+        defaultValue={offering?.carpetAreaSqft}
+      />
+      <TextField
         label="Available from"
         name="availableFrom"
         type="date"
@@ -208,6 +226,19 @@ function DeliveryFields({
         type="number"
         required
         defaultValue={areaSqft}
+      />
+      <TextField label="Floor or scope" name="floorLabel" hint="e.g. Whole building or 3rd floor" />
+      <TextField label="Client name" name="clientName" hint="Tenant, owner or builder" />
+      <CheckField
+        label="Client agreed to show name publicly"
+        name="clientNamePublic"
+        className="col-span-full"
+      />
+      <TextField
+        label="Story line (optional)"
+        name="storyLine"
+        hint="Auto-generated from outcome and client if blank"
+        className="col-span-full"
       />
       <TextField label="Public note" name="headline" hint="Do not include confidential terms" />
       {mediaOptions.length > 0 && (

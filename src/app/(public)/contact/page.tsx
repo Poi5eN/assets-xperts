@@ -16,32 +16,21 @@ export default function ContactPage() {
   return (
     <main id="main" className="shell grid gap-10 py-10 lg:grid-cols-12 lg:py-14">
       <div className="flex flex-col gap-6 lg:col-span-6">
-        <div>
-          <h1 className="display text-4xl sm:text-5xl">
-            {contactCopy.title} <span className="font-bold">{contactCopy.titleBold}</span>
-          </h1>
-          <p className="text-muted mt-4 max-w-lg text-lg leading-relaxed">{contactCopy.line}</p>
-        </div>
+        <h1 className="display text-4xl sm:text-5xl">
+          {contactCopy.title} <span className="font-bold">{contactCopy.titleBold}</span>
+        </h1>
 
-        <div className="bg-stone border-line relative aspect-[16/9] overflow-hidden rounded-lg border">
+        {/* Illustrative stock photo of a commercial meeting space (not presented as our team) */}
+        <div className="bg-stone border-line relative aspect-[16/10] overflow-hidden rounded-lg border">
           <Image
-            src="/images/commercial/exec-lounge.jpg"
-            alt="Modern executive workspace managed in Delhi NCR"
+            src="/images/commercial/meeting-room.jpg"
+            alt="Illustrative commercial meeting room"
             fill
             priority
             sizes="(min-width: 1024px) 50vw, 100vw"
             className="object-cover"
           />
         </div>
-
-        <ul className="border-line grid gap-5 border-t pt-5 sm:grid-cols-3">
-          {contactCopy.audiences.map((item) => (
-            <li key={item.title}>
-              <h2 className="text-sm font-semibold">{item.title}</h2>
-              <p className="text-muted mt-1 text-xs leading-relaxed">{item.body}</p>
-            </li>
-          ))}
-        </ul>
 
         {(phone || email || waHref) && (
           <div className="bg-sand border-line flex flex-col gap-3 rounded-lg border p-6">
@@ -79,10 +68,6 @@ export default function ContactPage() {
       </div>
       <div className="lg:col-span-6">
         <div className="panel bg-sand">
-          <h2 className="display text-2xl">Send an enquiry</h2>
-          <p className="text-muted mt-1 mb-5 text-sm">
-            Every message goes straight to the Assets Xperts operations desk.
-          </p>
           <EnquiryForm />
         </div>
       </div>

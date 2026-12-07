@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 
 import type { Database } from "@/db/client";
-import { aboutCopy } from "@/content/pages";
+import { aboutPageCopy } from "@/content/about";
 import { homeCopy } from "@/content/home";
 import { faqEntries, knowledgeChunks, knowledgeSources, properties } from "@/db/schema";
 
@@ -93,48 +93,24 @@ export async function reindexPublicKnowledge(db: Database): Promise<{ indexed: n
   await upsertKnowledgeSource(db, {
     kind: "page",
     referenceId: "about",
-    title: "About Assets Xperts — Commercial Asset Management",
+    title: "About Assets Xperts — We manage commercial assets.",
     url: "/about",
     status: "published",
-    body: `${aboutCopy.body} ${aboutCopy.positioning} Services: ${homeCopy.services.items.map((s) => `${s.title}: ${s.body}`).join(" ")} Owner MOU steps: ${homeCopy.ownerSteps.steps.join(" ")}`,
+    body: `${aboutPageCopy.intro.lead} ${aboutPageCopy.intro.punchline} What we do: ${aboutPageCopy.whatWeDo.steps.map((s) => `${s.title} ${s.body}`).join(" ")} Why Assets Xperts: ${aboutPageCopy.whyUs.items.map((w) => `${w.lead} ${w.detail}`).join(" ")} Owner MOU steps: ${homeCopy.ownerSteps.steps.join(" ")}`,
   });
   count += 1;
 
   const faqs = await db.select().from(faqEntries);
-  if (faqs.length === 0) {
-    for (const faq of aboutCopy.faqs) {
-      const [row] = await db
-        .insert(faqEntries)
-        .values({
-          question: faq.q,
-          answer: faq.a,
-          status: "published",
-          owner: "Stakeholder baseline",
-          reviewedAt: new Date(),
-        })
-        .returning();
-      await upsertKnowledgeSource(db, {
-        kind: "faq",
-        referenceId: row!.id,
-        title: `FAQ: ${faq.q}`,
-        url: "/about#faq-h",
-        status: "published",
-        body: `${faq.q} ${faq.a}`,
-      });
-      count += 1;
-    }
-  } else {
-    for (const faq of faqs) {
-      await upsertKnowledgeSource(db, {
-        kind: "faq",
-        referenceId: faq.id,
-        title: `FAQ: ${faq.question}`,
-        url: "/about#faq-h",
-        status: faq.status,
-        body: `${faq.question} ${faq.answer}`,
-      });
-      count += 1;
-    }
+  for (const faq of faqs) {
+    await upsertKnowledgeSource(db, {
+      kind: "faq",
+      referenceId: faq.id,
+      title: `FAQ: ${faq.question}`,
+      url: "/about",
+      status: faq.status,
+      body: `${faq.question} ${faq.answer}`,
+    });
+    count += 1;
   }
 
   const allProps = await db

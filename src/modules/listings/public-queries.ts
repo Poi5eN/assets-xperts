@@ -17,6 +17,8 @@ import { mediaUrl } from "@/modules/media/url";
 import { formatAreaRange, formatPrice, todayIso } from "@/modules/shared/format";
 
 import {
+  buildDeliveryStory,
+  calculateGrossYield,
   DELIVERY_OUTCOME_LABELS,
   type DeliveryOutcome,
   OPEN_STATUSES,
@@ -40,8 +42,13 @@ export type DeliverySnapshot = {
   id: string;
   outcome: DeliveryOutcome;
   outcomeLabel: string;
+  outcomes: DeliveryOutcome[];
   completedOn: string;
   areaSqft: number;
+  floorLabel: string | null;
+  clientName: string | null;
+  storyLine: string;
+  videoUrls: string[];
   headline: string | null;
   photo: Photo | null;
 };
@@ -146,7 +153,10 @@ async function openOfferingsFor(db: Database, ids: string[]) {
       kind: offerings.kind,
       status: offerings.status,
       unitLabel: offerings.unitLabel,
+      floorLabel: offerings.floorLabel,
       areaSqft: offerings.areaSqft,
+      superAreaSqft: offerings.superAreaSqft,
+      carpetAreaSqft: offerings.carpetAreaSqft,
       // Hidden prices are removed inside the database and never reach the application.
       priceAmount: sql<
         string | null
@@ -173,8 +183,15 @@ async function publicDeliveriesFor(db: Database, ids: string[]) {
       id: deliveries.id,
       propertyId: deliveries.propertyId,
       outcome: deliveries.outcome,
+      outcomes: deliveries.outcomes,
       completedOn: deliveries.completedOn,
       areaSqft: deliveries.areaSqft,
+      floorLabel: deliveries.floorLabel,
+      clientName: sql<
+        string | null
+      >`case when ${deliveries.clientNamePublic} then ${deliveries.clientName} end`,
+      storyLine: deliveries.storyLine,
+      videoUrls: deliveries.videoUrls,
       headline: deliveries.headline,
       mediaId: deliveries.mediaId,
     })
@@ -226,18 +243,29 @@ async function toCards(db: Database, section: Section, rows: CardRow[]): Promise
       const latest = done.find((d) => d.propertyId === row.id)!;
       const year = latest.completedOn.slice(0, 4);
       const outcomeLabel = DELIVERY_OUTCOME_LABELS[latest.outcome];
+      const outcomes = (
+        latest.outcomes?.length ? latest.outcomes : [latest.outcome]
+      ) as DeliveryOutcome[];
+      const storyLine = latest.storyLine?.trim() || buildDeliveryStory(outcomes, latest.clientName);
       const deliveryPhoto = (latest.mediaId ? deliveryMedia.get(latest.mediaId) : null) ?? cover;
       return {
         ...base,
         cover: deliveryPhoto,
         areaLabel: formatAreaRange(latest.areaSqft, latest.areaSqft),
-        detail: `${outcomeLabel} in ${year}`,
+        detail: latest.clientName
+          ? `Delivered to ${latest.clientName}`
+          : `${outcomeLabel} in ${year}`,
         delivery: {
           id: latest.id,
           outcome: latest.outcome,
           outcomeLabel,
+          outcomes,
           completedOn: latest.completedOn,
           areaSqft: latest.areaSqft,
+          floorLabel: latest.floorLabel,
+          clientName: latest.clientName,
+          storyLine,
+          videoUrls: latest.videoUrls ?? [],
           headline: latest.headline,
           photo: deliveryPhoto,
         },
@@ -338,6 +366,10 @@ export async function getPublicProperty(db: Database, slug: string) {
       yearBuilt: properties.yearBuilt,
       floors: properties.floors,
       attributes: properties.attributes,
+      connectivity: properties.connectivity,
+      nearbyTenants: properties.nearbyTenants,
+      features: properties.features,
+      saleDealSummary: properties.saleDealSummary,
     })
     .from(properties)
     .innerJoin(propertyTypes, eq(propertyTypes.id, properties.propertyTypeId))
@@ -375,6 +407,11 @@ export async function getPublicProperty(db: Database, slug: string) {
   });
 
   const exact = row.showFullAddress;
+  const deal = row.saleDealSummary;
+  const publicRent = deal?.monthlyRentPublic ? (deal.monthlyRent ?? null) : null;
+  const publicPrice = deal?.askingPricePublic ? (deal.askingPrice ?? null) : null;
+  const grossYieldPercent = deal?.showRoi ? calculateGrossYield(publicRent, publicPrice) : null;
+
   return {
     id: row.id,
     slug: row.slug,
@@ -388,9 +425,28 @@ export async function getPublicProperty(db: Database, slug: string) {
     totalAreaSqft: row.totalAreaSqft,
     yearBuilt: row.yearBuilt,
     floors: row.floors,
+    connectivity: row.connectivity ?? [],
+    nearbyTenants: row.nearbyTenants ?? [],
+    features: row.features ?? [],
+    saleDeal: deal
+      ? {
+          tenantName: deal.tenantNamePublic ? (deal.tenantName ?? null) : null,
+          tenantBrief: deal.tenantBriefPublic ? (deal.tenantBrief ?? null) : null,
+          minAreaSqft: deal.areaPublic ? (deal.minAreaSqft ?? null) : null,
+          maxAreaSqft: deal.areaPublic ? (deal.maxAreaSqft ?? null) : null,
+          monthlyRent: publicRent,
+          securityDeposit: deal.securityDepositPublic ? (deal.securityDeposit ?? null) : null,
+          leaseTenureYears: deal.leaseTenurePublic ? (deal.leaseTenureYears ?? null) : null,
+          lockInYears: deal.lockInPublic ? (deal.lockInYears ?? null) : null,
+          escalation: deal.escalationPublic ? (deal.escalation ?? null) : null,
+          askingPrice: publicPrice,
+          grossYieldPercent,
+        }
+      : null,
     address: exact ? [row.addressLine, row.postalCode].filter(Boolean).join(" ") || null : null,
+    approximateLocation: !exact,
     coordinates:
-      exact && row.latitude !== null && row.longitude !== null
+      row.latitude !== null && row.longitude !== null
         ? { latitude: row.latitude, longitude: row.longitude }
         : null,
     photos: photos.map(toPhoto),
@@ -399,11 +455,21 @@ export async function getPublicProperty(db: Database, slug: string) {
       kind: o.kind,
       status: o.status,
       unitLabel: o.unitLabel,
+      floorLabel: o.floorLabel,
       areaSqft: o.areaSqft,
+      superAreaSqft: o.superAreaSqft,
+      carpetAreaSqft: o.carpetAreaSqft,
       priceLabel: formatPrice(o.priceAmount === null ? null : Number(o.priceAmount), o.priceBasis),
       availableFrom: o.availableFrom,
     })),
-    deliveries: done,
+    deliveries: done.map((d) => {
+      const outcomes = (d.outcomes?.length ? d.outcomes : [d.outcome]) as DeliveryOutcome[];
+      return {
+        ...d,
+        outcomes,
+        storyLine: d.storyLine?.trim() || buildDeliveryStory(outcomes, d.clientName),
+      };
+    }),
     specifications,
   };
 }

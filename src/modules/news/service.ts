@@ -37,10 +37,16 @@ export const newsPublishInput = z.object({
 });
 
 export const newsManualInput = z.object({
+  contentType: z.enum(["news", "article"]).default("news"),
   sourceName: requiredText(80, "Source name"),
-  originalUrl: z.url("Enter the original article URL."),
+  originalUrl: z.preprocess(
+    (v) => (typeof v === "string" && !v.trim() ? null : v),
+    z.url("Enter the original article URL.").nullable(),
+  ),
+  authorName: optionalText(80),
   headline: requiredText(220, "Headline"),
   summary: requiredText(400, "Summary"),
+  body: optionalText(20_000),
   ourNote: optionalText(200),
   publishNow: z.preprocess((v) => v === "on" || v === true, z.boolean()),
 });
@@ -169,11 +175,14 @@ export async function createManualNewsItem(
       const [created] = await tx
         .insert(newsItems)
         .values({
+          contentType: input.contentType,
           sourceName: input.sourceName,
           originalUrl: input.originalUrl,
+          authorName: input.authorName,
           headline: input.headline,
           sourcePublishedAt: now,
           summary,
+          body: input.body,
           ourNote: input.ourNote,
           tags: tags.length ? tags : ["COMMERCIAL"],
           status: input.publishNow ? "published" : "draft",
@@ -233,11 +242,14 @@ export async function listPublicInsights(db: Database, limit = 30) {
   return db
     .select({
       id: newsItems.id,
+      contentType: newsItems.contentType,
       sourceName: newsItems.sourceName,
       originalUrl: newsItems.originalUrl,
+      authorName: newsItems.authorName,
       headline: newsItems.headline,
       sourcePublishedAt: newsItems.sourcePublishedAt,
       summary: newsItems.summary,
+      body: newsItems.body,
       ourNote: newsItems.ourNote,
       tags: newsItems.tags,
       publishedAt: newsItems.publishedAt,

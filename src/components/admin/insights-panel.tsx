@@ -1,6 +1,13 @@
 "use client";
 
-import { ActionForm, CheckField, SubmitButton, TextArea, TextField } from "@/components/ui/form";
+import {
+  ActionForm,
+  CheckField,
+  SelectField,
+  SubmitButton,
+  TextArea,
+  TextField,
+} from "@/components/ui/form";
 import {
   createManualNewsAction,
   createSourceAction,
@@ -21,8 +28,10 @@ type Source = {
 
 type Item = {
   id: string;
+  contentType: "news" | "article";
   sourceName: string;
-  originalUrl: string;
+  originalUrl: string | null;
+  authorName: string | null;
   headline: string;
   sourcePublishedAt: Date;
   summary: string;
@@ -97,14 +106,34 @@ export function InsightsAdminPanel({ sources, items }: { sources: Source[]; item
           replaceOnSuccess
           className="mt-4 grid gap-3 sm:grid-cols-2"
         >
-          <TextField label="Source name" name="sourceName" required />
-          <TextField label="Original article URL" name="originalUrl" type="url" required />
+          <SelectField
+            label="Type"
+            name="contentType"
+            options={[
+              ["news", "News brief"],
+              ["article", "Assets Xperts article"],
+            ]}
+            defaultValue="news"
+          />
+          <TextField label="Author (for articles)" name="authorName" hint="Optional" />
+          <TextField label="Source name" name="sourceName" required defaultValue="Assets Xperts" />
+          <TextField
+            label="Original article URL (optional for articles)"
+            name="originalUrl"
+            type="url"
+          />
           <TextField label="Headline" name="headline" required className="col-span-full" />
           <TextArea
             label="Fresh summary (40 words max)"
             name="summary"
             rows={2}
             required
+            className="col-span-full"
+          />
+          <TextArea
+            label="Full article body (for Articles)"
+            name="body"
+            rows={5}
             className="col-span-full"
           />
           <TextField
@@ -144,14 +173,16 @@ export function InsightsAdminPanel({ sources, items }: { sources: Source[]; item
                   </span>
                 </div>
                 <p className="mt-2 font-semibold">{item.headline}</p>
-                <a
-                  href={item.originalUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-teal text-xs underline"
-                >
-                  Open source article ↗
-                </a>
+                {item.originalUrl && (
+                  <a
+                    href={item.originalUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-teal text-xs underline"
+                  >
+                    Open source article ↗
+                  </a>
+                )}
 
                 <ActionForm action={updateNewsStatusAction} className="mt-3 grid gap-2">
                   <input type="hidden" name="id" value={item.id} />

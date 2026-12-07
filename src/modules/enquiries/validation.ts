@@ -3,12 +3,12 @@ import { z } from "zod";
 import { checkbox, optionalText, requiredText } from "@/modules/shared/form";
 
 export const AUDIENCES = [
-  ["broker", "Property broker or consultant"],
-  ["occupier", "Business looking for space"],
-  ["investor", "Investor or buyer"],
-  ["owner", "Owner or developer"],
-  ["contractor", "Interior or fit-out contractor"],
-  ["other", "Something else"],
+  ["investor", "Buyer"],
+  ["owner", "Seller"],
+  ["broker", "Property broker / channel partner"],
+  ["occupier", "Company looking for space"],
+  ["contractor", "Fit-out contractor"],
+  ["other", "Others"],
 ] as const;
 
 export const enquiryInput = z

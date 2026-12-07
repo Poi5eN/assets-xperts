@@ -41,13 +41,11 @@ try {
       const types = await tx
         .insert(schema.propertyTypes)
         .values(
-          ["Office building", "Retail", "Industrial and warehouse", "Mixed-use commercial"].map(
-            (name, i) => ({
-              name,
-              slug: name.toLowerCase().replace(/[^a-z]+/g, "-"),
-              sortOrder: i,
-            }),
-          ),
+          ["Office", "Retail", "Industrial and warehouse", "Others"].map((name, i) => ({
+            name,
+            slug: name.toLowerCase().replace(/[^a-z]+/g, "-"),
+            sortOrder: i,
+          })),
         )
         .onConflictDoNothing()
         .returning();
@@ -56,6 +54,7 @@ try {
         .values([
           { name: "Gurugram", slug: "gurugram", kind: "city" },
           { name: "Noida", slug: "noida", kind: "city" },
+          { name: "Delhi", slug: "delhi", kind: "city" },
         ])
         .returning();
       const markets = await tx

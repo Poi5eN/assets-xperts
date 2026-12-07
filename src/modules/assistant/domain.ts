@@ -99,3 +99,23 @@ export function validateAnswerLinks(answer: string, allowedSlugs: Set<string>): 
   }
   return true;
 }
+
+const OUT_OF_REGION_HUBS: ReadonlyArray<readonly [RegExp, string]> = [
+  [/\bbkc\b|\bbandra\s+kurla/i, "BKC, Mumbai"],
+  [/\bmumbai\b/i, "Mumbai"],
+  [/\bbengaluru\b|\bbangalore\b/i, "Bengaluru"],
+  [/\bpune\b/i, "Pune"],
+  [/\bhyderabad\b/i, "Hyderabad"],
+  [/\bchennai\b/i, "Chennai"],
+  [/\bkolkata\b/i, "Kolkata"],
+  [/\bahmedabad\b/i, "Ahmedabad"],
+  [/\bjaipur\b/i, "Jaipur"],
+  [/\bchandigarh\b/i, "Chandigarh"],
+];
+
+export function detectOutOfRegionCity(question: string): string | null {
+  for (const [pattern, label] of OUT_OF_REGION_HUBS) {
+    if (pattern.test(question)) return label;
+  }
+  return null;
+}

@@ -7,13 +7,26 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeftIcon, ArrowRightIcon, XIcon } from "@/components/ui/icons";
 import { homeCopy } from "@/content/home";
 import type { ListingCard as Card } from "@/modules/listings/public-queries";
-import { formatMonth, formatSqft } from "@/modules/shared/format";
+import { formatSqft } from "@/modules/shared/format";
 
 export function DeliveredStrip({ items }: { items: Card[] }) {
   const [selected, setSelected] = useState<Card | null>(null);
+  const [paused, setPaused] = useState(false);
   const stripRef = useRef<HTMLUListElement>(null);
   const openerRef = useRef<HTMLButtonElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (paused || selected || items.length < 2) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => {
+      const el = stripRef.current;
+      if (!el) return;
+      const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 8;
+      el.scrollTo({ left: atEnd ? 0 : el.scrollLeft + 360, behavior: "smooth" });
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, [paused, selected, items.length]);
 
   const openDrawer = useCallback((card: Card, trigger?: HTMLButtonElement) => {
     if (trigger) openerRef.current = trigger;
@@ -96,7 +109,16 @@ export function DeliveredStrip({ items }: { items: Card[] }) {
           </div>
         </div>
 
-        <ul ref={stripRef} className="mt-8 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-2">
+        <ul
+          ref={stripRef}
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          onFocusCapture={() => setPaused(true)}
+          onBlurCapture={() => setPaused(false)}
+          onTouchStart={() => setPaused(true)}
+          onTouchEnd={() => setPaused(false)}
+          className="mt-8 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-2"
+        >
           {items.map((item) => (
             <li key={item.id} className="w-[82vw] shrink-0 snap-start sm:w-[22rem]">
               <button
@@ -123,11 +145,13 @@ export function DeliveredStrip({ items }: { items: Card[] }) {
                 <div className="flex flex-1 flex-col justify-between gap-3 p-5">
                   <div>
                     <p className="text-muted text-xs">{item.place}</p>
-                    <h3 className="mt-1 text-lg font-semibold">{item.name}</h3>
+                    <h3 className="mt-1 text-lg font-semibold">
+                      {item.delivery?.clientName ?? item.name}
+                    </h3>
                   </div>
                   <div className="text-muted flex items-center justify-between gap-3 text-sm tabular-nums">
                     <span>{item.areaLabel}</span>
-                    <span>{item.detail}</span>
+                    <span>{item.delivery?.clientName ? item.name : item.detail}</span>
                   </div>
                 </div>
               </button>
@@ -184,32 +208,32 @@ export function DeliveredStrip({ items }: { items: Card[] }) {
 
             <dl className="border-line mt-6 grid grid-cols-2 gap-4 border-y py-4 text-sm">
               <div>
-                <dt className="text-muted text-xs">Area</dt>
+                <dt className="text-muted text-xs">Scope</dt>
+                <dd className="mt-1 font-semibold">
+                  {selected.delivery?.floorLabel || "Whole building"}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-muted text-xs">Area delivered</dt>
                 <dd className="mt-1 font-semibold tabular-nums">
                   {selected.delivery ? formatSqft(selected.delivery.areaSqft) : selected.areaLabel}
                 </dd>
               </div>
-              <div>
-                <dt className="text-muted text-xs">Completed</dt>
-                <dd className="mt-1 font-semibold tabular-nums">
-                  {selected.delivery ? formatMonth(selected.delivery.completedOn) : selected.detail}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-muted text-xs">What we delivered</dt>
-                <dd className="mt-1 font-semibold">
-                  {selected.delivery?.outcomeLabel ?? "Completed"}
-                </dd>
-              </div>
+              {selected.delivery?.clientName && (
+                <div>
+                  <dt className="text-muted text-xs">Delivered to</dt>
+                  <dd className="mt-1 font-semibold">{selected.delivery.clientName}</dd>
+                </div>
+              )}
               <div>
                 <dt className="text-muted text-xs">Type</dt>
                 <dd className="mt-1 font-semibold">{selected.typeName}</dd>
               </div>
             </dl>
 
-            {selected.delivery?.headline && (
-              <p className="text-muted mt-4 text-sm leading-relaxed">
-                {selected.delivery.headline}
+            {selected.delivery?.storyLine && (
+              <p className="text-ink mt-4 text-sm leading-relaxed font-medium">
+                {selected.delivery.storyLine}
               </p>
             )}
 
@@ -218,7 +242,7 @@ export function DeliveredStrip({ items }: { items: Card[] }) {
                 View property page
               </Link>
               <Link href="/contact" className="btn btn-quiet">
-                Talk to us
+                Enquire
               </Link>
             </div>
           </div>

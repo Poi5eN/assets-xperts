@@ -56,26 +56,37 @@ async function InsightsFeedBody() {
                 >
                   <div>
                     <div className="text-muted flex items-center justify-between gap-2 text-xs font-medium">
-                      <span>{item.sourceName}</span>
+                      <span>
+                        {item.contentType === "article"
+                          ? item.authorName || "Assets Xperts"
+                          : item.sourceName}
+                      </span>
                       <span className="tabular-nums">{formatTimeAgo(item.sourcePublishedAt)}</span>
                     </div>
                     <h3 className="mt-2 text-lg font-semibold leading-snug">{item.headline}</h3>
                     <p className="text-muted mt-3 text-sm leading-relaxed">{item.summary}</p>
+                    {item.body && (
+                      <p className="text-muted mt-3 whitespace-pre-line text-sm leading-relaxed">
+                        {item.body}
+                      </p>
+                    )}
                     {item.ourNote && (
                       <p className="bg-sand mt-3 rounded-lg p-3 text-xs leading-relaxed">
                         <span className="font-semibold">Why it matters:</span> {item.ourNote}
                       </p>
                     )}
                   </div>
-                  <a
-                    href={item.originalUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-teal hover:text-teal-dark group inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4"
-                  >
-                    <span>Read at {item.sourceName}</span>
-                    <ArrowRightIcon className="size-3.5 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5" />
-                  </a>
+                  {item.originalUrl && (
+                    <a
+                      href={item.originalUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-teal hover:text-teal-dark group inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4"
+                    >
+                      <span>Read at {item.sourceName}</span>
+                      <ArrowRightIcon className="size-3.5 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5" />
+                    </a>
+                  )}
                 </li>
               ))}
             </ul>

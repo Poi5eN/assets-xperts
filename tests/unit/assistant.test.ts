@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   chunkText,
   classifyQuestion,
+  detectOutOfRegionCity,
   embedText384,
   redactPii,
   validateAnswerLinks,
@@ -46,6 +47,16 @@ describe("assistant guardrails and evaluation", () => {
     expect(vec).toHaveLength(384);
     const chunks = chunkText("MOU Terms", "Sentence one. Sentence two.");
     expect(chunks[0]).toContain("MOU Terms");
+  });
+
+  it("flags out-of-region cities like BKC Mumbai so NCR listings are not returned as matches", () => {
+    expect(
+      detectOutOfRegionCity(
+        "Do you have anything in BKC Mumbai? And what is the rent in Cyber City?",
+      ),
+    ).toBe("BKC, Mumbai");
+    expect(detectOutOfRegionCity("Offices for lease in Gurugram")).toBeNull();
+    expect(detectOutOfRegionCity("Spaces in Delhi and Noida")).toBeNull();
   });
 });
 

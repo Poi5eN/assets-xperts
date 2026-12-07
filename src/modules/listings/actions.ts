@@ -11,7 +11,13 @@ import { runAction } from "@/modules/shared/action";
 import { type FormState, formValues, parseForm } from "@/modules/shared/form";
 
 import * as service from "./service";
-import { deliveryInput, offeringInput, parseAttributes, propertyInput } from "./validation";
+import {
+  deliveryInput,
+  offeringInput,
+  parseAttributes,
+  parseSaleDealSummary,
+  propertyInput,
+} from "./validation";
 
 const uuid = z.uuid();
 const saved = (message: string): FormState => {
@@ -50,12 +56,27 @@ export async function savePropertyAction(
         values: formValues(data),
       };
     }
+    const saleDealSummary = parseSaleDealSummary(data);
     if (!propertyId) {
-      const created = await service.createProperty(db, actor, parsed.data, attributes.values);
+      const created = await service.createProperty(
+        db,
+        actor,
+        parsed.data,
+        attributes.values,
+        saleDealSummary,
+      );
       redirect(`/admin/properties/${created.id}`);
     }
     const version = z.coerce.number().int().parse(data.get("version"));
-    await service.updateProperty(db, actor, propertyId, version, parsed.data, attributes.values);
+    await service.updateProperty(
+      db,
+      actor,
+      propertyId,
+      version,
+      parsed.data,
+      attributes.values,
+      saleDealSummary,
+    );
     return saved("Details saved.");
   });
 }

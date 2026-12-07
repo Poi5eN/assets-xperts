@@ -21,7 +21,8 @@ export async function recordAudit(
       | "assistant_settings"
       | "knowledge_source"
       | "faq_entry"
-      | "broadcast";
+      | "broadcast"
+      | "social_post";
     entityId: string;
     detail?: Record<string, unknown>;
   },

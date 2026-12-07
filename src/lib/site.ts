@@ -3,10 +3,10 @@ import type { Section } from "@/modules/listings/domain";
 /** Confirm every line of copy with the business before launch. */
 export const site = {
   name: "Assets Xperts",
-  tagline: "Building Assets",
+  tagline: "We manage commercial assets.",
   description:
-    "Commercial property for lease and sale in Delhi-NCR, owned or managed directly by Assets Xperts.",
-  region: "Delhi-NCR",
+    "Commercial property for lease and sale in Delhi NCR, owned or managed directly by Assets Xperts.",
+  region: "Delhi NCR",
 };
 
 export const sections: Record<
