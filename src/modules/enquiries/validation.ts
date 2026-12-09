@@ -5,11 +5,41 @@ import { checkbox, optionalText, requiredText } from "@/modules/shared/form";
 export const AUDIENCES = [
   ["investor", "Buyer"],
   ["owner", "Seller"],
-  ["broker", "Property broker / channel partner"],
+  ["lease_out", "Owner wanting to lease out my property"],
   ["occupier", "Company looking for space"],
+  ["broker", "Property broker / channel partner"],
+  ["builder", "Property builder"],
   ["contractor", "Fit-out contractor"],
   ["other", "Others"],
 ] as const;
+
+export type AudienceCode = (typeof AUDIENCES)[number][0];
+
+export function intentToAudience(intent?: string | null): AudienceCode | undefined {
+  switch (intent?.trim().toLowerCase()) {
+    case "sell-asset":
+    case "seller":
+      return "owner";
+    case "lease-out":
+    case "list-building":
+      return "lease_out";
+    case "buy":
+    case "investor":
+      return "investor";
+    case "broker":
+      return "broker";
+    case "builder":
+      return "builder";
+    case "contractor":
+    case "interiors":
+      return "contractor";
+    case "occupier":
+    case "lease":
+      return "occupier";
+    default:
+      return undefined;
+  }
+}
 
 export const enquiryInput = z
   .object({

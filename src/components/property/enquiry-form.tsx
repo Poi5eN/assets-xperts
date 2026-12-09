@@ -15,10 +15,12 @@ export function EnquiryForm({
   propertySlug,
   offerings = [],
   compact = false,
+  defaultAudience,
 }: {
   propertySlug?: string;
   offerings?: Array<readonly [id: string, label: string]>;
   compact?: boolean;
+  defaultAudience?: string;
 }) {
   return (
     <ActionForm
@@ -46,6 +48,7 @@ export function EnquiryForm({
           name="audience"
           options={AUDIENCES}
           placeholder="Choose one"
+          defaultValue={defaultAudience}
           required
         />
       </div>

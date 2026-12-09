@@ -2,7 +2,7 @@ export const aboutPageCopy = {
   intro: {
     title: "We manage",
     titleBold: "commercial assets.",
-    lead: "At Assets Xperts, we acquire, manage, upgrade and design commercial assets and handle, lease and sell them to create value.\nWith our vast broker network and corporate relationships we turn non productive assets to return yielding one.",
+    lead: "At Assets Xperts, we acquire, manage, upgrade and design commercial assets, and lease and sell them to create value.\nWith our vast broker network and corporate relationships we turn non productive assets to return yielding one.",
     punchline:
       "We turn dead assets to life: non-yielding, empty property into productive, return-yielding assets.",
   },
@@ -35,11 +35,16 @@ export const aboutPageCopy = {
     items: [
       {
         lead: "Zero hassle to lease or sell.",
-        detail: "No platforms to search, no brokers to chase, no constant follow-ups, no waiting for months.",
+        detail:
+          "No platforms to search, no brokers to chase, no constant follow-ups, no waiting for months.",
       },
       {
-        lead: "A wide broker network and corporate/investor relationships",
-        detail: "for leasing and selling.",
+        lead: "Broker network and corporate relationships",
+        detail: "to lease your asset.",
+      },
+      {
+        lead: "Investor relationships",
+        detail: "to sell it as a pre-leased asset.",
       },
       {
         lead: "In-house architect and contractor",
@@ -47,7 +52,7 @@ export const aboutPageCopy = {
       },
       {
         lead: "Experienced operations team",
-        detail: "that manages the whole process from acquisition to desposition under one roof.",
+        detail: "that manages the whole process from acquisition to disposition under one roof.",
       },
       {
         lead: "We co-invest.",

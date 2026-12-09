@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { agreementInput } from "@/modules/agreements/validation";
 import { hashPassword, verifyPassword } from "@/modules/auth/password";
 import { can } from "@/modules/auth/policy";
-import { enquiryInput } from "@/modules/enquiries/validation";
+import { AUDIENCES, enquiryInput, intentToAudience } from "@/modules/enquiries/validation";
+import { assertCanPublishRelationship } from "@/modules/relationships/service";
 import {
   buildDeliveryStory,
   calculateGrossYield,
@@ -169,5 +170,34 @@ describe("security primitives", () => {
       expect(can(editor, permission)).toBe(false);
     }
     expect(can(editor, "listing:publish")).toBe(true);
+  });
+
+  it("maps enquiry intents and includes all 8 stakeholder roles", () => {
+    expect(AUDIENCES.map(([, label]) => label)).toEqual([
+      "Buyer",
+      "Seller",
+      "Owner wanting to lease out my property",
+      "Company looking for space",
+      "Property broker / channel partner",
+      "Property builder",
+      "Fit-out contractor",
+      "Others",
+    ]);
+    expect(intentToAudience("sell-asset")).toBe("owner");
+    expect(intentToAudience("lease-out")).toBe("lease_out");
+    expect(intentToAudience("broker")).toBe("broker");
+    expect(intentToAudience("unknown")).toBeUndefined();
+  });
+
+  it("refuses publishing a relationship without permission_confirmed", () => {
+    expect(() =>
+      assertCanPublishRelationship({ isPublished: true, permissionConfirmed: false }),
+    ).toThrow(/permission/i);
+    expect(() =>
+      assertCanPublishRelationship({ isPublished: true, permissionConfirmed: true }),
+    ).not.toThrow();
+    expect(() =>
+      assertCanPublishRelationship({ isPublished: false, permissionConfirmed: false }),
+    ).not.toThrow();
   });
 });

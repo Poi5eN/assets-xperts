@@ -8,3 +8,4 @@ export * from "./crm";
 export * from "./news";
 export * from "./assistant";
 export * from "./social";
+export * from "./relationships";

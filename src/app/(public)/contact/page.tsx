@@ -5,10 +5,14 @@ import { EnquiryForm } from "@/components/property/enquiry-form";
 import { MailIcon, PhoneIcon } from "@/components/ui/icons";
 import { contactCopy } from "@/content/pages";
 import { site, whatsappUrl } from "@/content/site";
+import { intentToAudience } from "@/modules/enquiries/validation";
 
 export const metadata: Metadata = { title: "Contact" };
 
-export default function ContactPage() {
+export default async function ContactPage({ searchParams }: PageProps<"/contact">) {
+  const params = await searchParams;
+  const rawIntent = Array.isArray(params.intent) ? params.intent[0] : params.intent;
+  const defaultAudience = intentToAudience(rawIntent);
   const phone = process.env.CONTACT_PHONE?.trim() || undefined;
   const email = process.env.CONTACT_EMAIL?.trim() || undefined;
   const waHref = whatsappUrl(phone, site.whatsappGeneralMessage);
@@ -66,7 +70,7 @@ export default function ContactPage() {
         </div>
         <div className="flex items-center lg:col-span-6">
           <div className="panel bg-sand w-full p-5 sm:p-6">
-            <EnquiryForm compact />
+            <EnquiryForm compact defaultAudience={defaultAudience} />
           </div>
         </div>
       </div>

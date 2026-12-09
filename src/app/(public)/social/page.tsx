@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
 
-import { ArrowRightIcon } from "@/components/ui/icons";
+import { SocialFeedGrid } from "@/components/social/social-feed-grid";
 import { site } from "@/content/site";
 import { formatDate } from "@/modules/shared/format";
 import { publicSocialPosts } from "@/modules/social/page-data";
@@ -61,63 +60,19 @@ export default async function SocialMediaPage({ searchParams }: PageProps<"/soci
       </section>
 
       <section className="shell py-12 lg:py-16">
-        {posts.length === 0 ? (
-          <div className="panel bg-sand text-center">
-            <p className="text-muted">No social posts published here yet.</p>
-          </div>
-        ) : (
-          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {posts.map((post) => (
-              <li key={post.id}>
-                <article className="border-line bg-paper flex h-full flex-col overflow-hidden rounded-lg border">
-                  {post.imageSrc && (
-                    <div className="bg-sand border-line relative aspect-[16/10] w-full overflow-hidden border-b">
-                      <Image
-                        src={post.imageSrc}
-                        alt=""
-                        fill
-                        sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                        className="object-cover"
-                      />
-                    </div>
-                  )}
-                  <div className="flex flex-1 flex-col justify-between gap-4 p-5">
-                    <div>
-                      <div className="text-muted flex items-center justify-between gap-2 text-xs font-medium">
-                        <span className="bg-sand text-ink rounded-md px-2 py-0.5 font-semibold">
-                          {SOCIAL_PLATFORM_LABELS[post.platform]}
-                        </span>
-                        <time dateTime={post.publishedDate} className="tabular-nums">
-                          {formatDate(new Date(post.publishedDate))}
-                        </time>
-                      </div>
-                      <p className="text-ink mt-3 text-sm leading-relaxed">{post.caption}</p>
-                    </div>
-                    <div className="border-line flex flex-wrap items-center justify-between gap-3 border-t pt-3.5 text-sm">
-                      <a
-                        href={post.postUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-teal inline-flex items-center gap-1.5 font-semibold underline underline-offset-4"
-                      >
-                        <span>View post</span>
-                        <ArrowRightIcon className="size-3.5" />
-                      </a>
-                      {post.propertySlug && post.propertyName && (
-                        <Link
-                          href={`/properties/${post.propertySlug}`}
-                          className="text-muted hover:text-ink underline underline-offset-4"
-                        >
-                          {post.propertyName}
-                        </Link>
-                      )}
-                    </div>
-                  </div>
-                </article>
-              </li>
-            ))}
-          </ul>
-        )}
+        <SocialFeedGrid
+          posts={posts.map((post) => ({
+            id: post.id,
+            platformLabel: SOCIAL_PLATFORM_LABELS[post.platform],
+            caption: post.caption,
+            postUrl: post.postUrl,
+            publishedDate: post.publishedDate,
+            dateLabel: formatDate(new Date(post.publishedDate)),
+            imageSrc: post.imageSrc,
+            propertySlug: post.propertySlug,
+            propertyName: post.propertyName,
+          }))}
+        />
       </section>
     </main>
   );

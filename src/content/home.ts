@@ -2,8 +2,8 @@ export const homeCopy = {
   hero: {
     headlineLight: "Commercial assets,",
     headlineBold: "managed to perform.",
-    // support:
-    //   "We own, manage, lease and sell commercial buildings across Delhi NCR — partnering with brokers to place the right occupier in every space.",
+    support:
+      "We own, manage, lease and sell commercial buildings across Delhi NCR.",
     primaryCta: { label: "See available space", href: "/lease" },
     secondaryCta: { label: "Have a building? Talk to us", href: "/contact" },
     scrollCue: "See available buildings",

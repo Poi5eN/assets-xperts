@@ -10,3 +10,6 @@ coverage/
 .claude/settings.local.json
 .vercel
 .env*
+MEETING*.md
+*.mp4
+AX Website Pictures/

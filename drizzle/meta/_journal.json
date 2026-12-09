@@ -57,6 +57,13 @@
       "when": 1796639875638,
       "tag": "0007_property_is_active",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796808719047,
+      "tag": "0008_relationships",
+      "breakpoints": true
     }
   ]
 }

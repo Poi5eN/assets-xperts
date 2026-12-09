@@ -83,6 +83,13 @@ function StageCard({
   );
 }
 
+/**
+ * DOM order is strictly 1 -> 2 -> 3 -> 4 for screen readers and mobile.
+ * On desktop (`md:`), CSS `order-*` arranges the 2x2 clockwise circuit:
+ *   Row 1: [1] ---> [2]
+ *   Row 2: [↑]      [↓]
+ *   Row 3: [4] <--- [3]
+ */
 export function LifecycleChain({ steps }: { steps: readonly LifecycleStep[] }) {
   const [activeIdx, setActiveIdx] = useState(0);
 
@@ -91,49 +98,27 @@ export function LifecycleChain({ steps }: { steps: readonly LifecycleStep[] }) {
 
   return (
     <div className="mt-8">
-      {/* Mobile / small-screen vertical sequence: 1 -> 2 -> 3 -> 4 */}
-      <ol className="grid gap-2 md:hidden">
-        {steps.map((step, idx) => (
-          <li key={step.title} className="flex flex-col items-center gap-2">
-            <StageCard
-              step={step}
-              index={idx}
-              active={activeIdx === idx}
-              onActivate={() => setActiveIdx(idx)}
-            />
-            {idx < steps.length - 1 && (
-              <span
-                aria-hidden="true"
-                className="border-line bg-paper text-teal inline-flex size-8 items-center justify-center rounded-full border"
-              >
-                <ArrowDownIcon className="size-4" />
-              </span>
-            )}
-          </li>
-        ))}
-      </ol>
-
-      {/* Desktop 2x2 clockwise chain:
-          Top-Left (1)  --->  Top-Right (2)
-             ^                     |
-             |                     v
-          Bottom-Left (4) <--- Bottom-Right (3)
-      */}
-      <div className="hidden md:grid md:grid-cols-[1fr_auto_1fr] md:items-stretch md:gap-3">
-        {/* Row 1 Left: 1. Acquire and upgrade */}
-        <div>
+      <ol className="grid gap-2 md:grid-cols-[1fr_auto_1fr] md:items-stretch md:gap-3">
+        {/* Step 1: DOM #1 -> Visual Top-Left (md:order-1) */}
+        <li className="md:order-1">
           <StageCard
             step={step0}
             index={0}
             active={activeIdx === 0}
             onActivate={() => setActiveIdx(0)}
           />
-        </div>
+        </li>
 
-        {/* Connector 1 -> 2 */}
-        <div className="flex items-center justify-center px-1" aria-hidden="true">
+        {/* Mobile 1 -> 2 & Desktop 1 -> 2 arrow (md:order-2) */}
+        <li
+          aria-hidden="true"
+          className="flex items-center justify-center py-0.5 md:order-2 md:px-1 md:py-0"
+        >
+          <span className="border-line bg-paper text-teal inline-flex size-8 items-center justify-center rounded-full border md:hidden">
+            <ArrowDownIcon className="size-4" />
+          </span>
           <span
-            className={`inline-flex size-9 items-center justify-center rounded-full border transition-colors ${
+            className={`hidden size-9 items-center justify-center rounded-full border transition-colors md:inline-flex ${
               activeIdx === 0 || activeIdx === 1
                 ? "border-teal bg-teal text-white"
                 : "border-line bg-paper text-teal"
@@ -141,20 +126,75 @@ export function LifecycleChain({ steps }: { steps: readonly LifecycleStep[] }) {
           >
             <ArrowRightIcon className="size-4" />
           </span>
-        </div>
+        </li>
 
-        {/* Row 1 Right: 2. Interior design and build */}
-        <div>
+        {/* Step 2: DOM #2 -> Visual Top-Right (md:order-3) */}
+        <li className="md:order-3">
           <StageCard
             step={step1}
             index={1}
             active={activeIdx === 1}
             onActivate={() => setActiveIdx(1)}
           />
-        </div>
+        </li>
 
-        {/* Middle Connector Row: 4 -> 1 (left, up) and 2 -> 3 (right, down) */}
-        <div className="flex items-center justify-center py-0.5" aria-hidden="true">
+        {/* Mobile 2 -> 3 & Desktop 2 -> 3 vertical arrow (md:order-6, middle right) */}
+        <li aria-hidden="true" className="flex items-center justify-center py-0.5 md:order-6">
+          <span
+            className={`inline-flex size-8 items-center justify-center rounded-full border transition-colors md:size-9 ${
+              activeIdx === 1 || activeIdx === 2
+                ? "border-teal bg-teal text-white"
+                : "border-line bg-paper text-teal"
+            }`}
+          >
+            <ArrowDownIcon className="size-4" />
+          </span>
+        </li>
+
+        {/* Step 3: DOM #3 -> Visual Bottom-Right (md:order-9) */}
+        <li className="md:order-9">
+          <StageCard
+            step={step2}
+            index={2}
+            active={activeIdx === 2}
+            onActivate={() => setActiveIdx(2)}
+          />
+        </li>
+
+        {/* Mobile 3 -> 4 & Desktop 3 -> 4 arrow (md:order-8, bottom center) */}
+        <li
+          aria-hidden="true"
+          className="flex items-center justify-center py-0.5 md:order-8 md:px-1 md:py-0"
+        >
+          <span className="border-line bg-paper text-teal inline-flex size-8 items-center justify-center rounded-full border md:hidden">
+            <ArrowDownIcon className="size-4" />
+          </span>
+          <span
+            className={`hidden size-9 items-center justify-center rounded-full border transition-colors md:inline-flex ${
+              activeIdx === 2 || activeIdx === 3
+                ? "border-teal bg-teal text-white"
+                : "border-line bg-paper text-teal"
+            }`}
+          >
+            <ArrowLeftIcon className="size-4" />
+          </span>
+        </li>
+
+        {/* Step 4: DOM #4 -> Visual Bottom-Left (md:order-7) */}
+        <li className="md:order-7">
+          <StageCard
+            step={step3}
+            index={3}
+            active={activeIdx === 3}
+            onActivate={() => setActiveIdx(3)}
+          />
+        </li>
+
+        {/* Desktop-only return cycle cue 4 -> 1 (md:order-4) & spacer (md:order-5) */}
+        <li
+          aria-hidden="true"
+          className="hidden items-center justify-center py-0.5 md:order-4 md:flex"
+        >
           <span
             title="Reinvest & repeat cycle"
             className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
@@ -166,55 +206,9 @@ export function LifecycleChain({ steps }: { steps: readonly LifecycleStep[] }) {
             <ArrowUpIcon className="size-3.5" />
             <span>Next asset cycle</span>
           </span>
-        </div>
-
-        <div aria-hidden="true" />
-
-        <div className="flex items-center justify-center py-0.5" aria-hidden="true">
-          <span
-            className={`inline-flex size-9 items-center justify-center rounded-full border transition-colors ${
-              activeIdx === 1 || activeIdx === 2
-                ? "border-teal bg-teal text-white"
-                : "border-line bg-paper text-teal"
-            }`}
-          >
-            <ArrowDownIcon className="size-4" />
-          </span>
-        </div>
-
-        {/* Row 2 Left: 4. Sell pre-leased assets */}
-        <div>
-          <StageCard
-            step={step3}
-            index={3}
-            active={activeIdx === 3}
-            onActivate={() => setActiveIdx(3)}
-          />
-        </div>
-
-        {/* Connector 3 -> 4 */}
-        <div className="flex items-center justify-center px-1" aria-hidden="true">
-          <span
-            className={`inline-flex size-9 items-center justify-center rounded-full border transition-colors ${
-              activeIdx === 2 || activeIdx === 3
-                ? "border-teal bg-teal text-white"
-                : "border-line bg-paper text-teal"
-            }`}
-          >
-            <ArrowLeftIcon className="size-4" />
-          </span>
-        </div>
-
-        {/* Row 2 Right: 3. Lease and manage */}
-        <div>
-          <StageCard
-            step={step2}
-            index={2}
-            active={activeIdx === 2}
-            onActivate={() => setActiveIdx(2)}
-          />
-        </div>
-      </div>
+        </li>
+        <li aria-hidden="true" className="hidden md:order-5 md:block" />
+      </ol>
     </div>
   );
 }

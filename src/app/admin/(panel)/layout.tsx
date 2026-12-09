@@ -9,6 +9,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   const links = [
     ["/admin", "Dashboard", true],
     ["/admin/properties", "Properties", true],
+    ["/admin/relationships", "Relationships", true],
     ["/admin/enquiries", "Enquiries", true],
     ["/admin/insights", "Insights", can(actor, "news:manage")],
     ["/admin/social", "Social media", can(actor, "news:manage")],

@@ -34,7 +34,9 @@ export default async function AboutPage() {
               {aboutPageCopy.intro.title}{" "}
               <span className="font-bold">{aboutPageCopy.intro.titleBold}</span>
             </h1>
-            <p className="mt-6 whitespace-pre-line text-md leading-relaxed">{aboutPageCopy.intro.lead}</p>
+            <p className="mt-6 whitespace-pre-line text-md leading-relaxed">
+              {aboutPageCopy.intro.lead}
+            </p>
             <p className="border-teal text-ink mt-5 border-l-2 pl-4 text-base font-semibold leading-relaxed">
               {aboutPageCopy.intro.punchline}
             </p>
@@ -73,25 +75,53 @@ export default async function AboutPage() {
         <LifecycleChain steps={aboutPageCopy.whatWeDo.steps} />
       </section>
 
-      {/* 3. Why Assets Xperts */}
+      {/* 3. Why Assets Xperts: warm asymmetric architectural showcase */}
       <section
-        className="bg-sand border-line border-t py-12 lg:py-16"
+        className="bg-sand border-line border-t py-14 lg:py-20"
         aria-labelledby="about-why-h"
       >
-        <div className="shell">
-          <SectionHeader
-            id="about-why-h"
-            title={aboutPageCopy.whyUs.title}
-            boldSuffix={aboutPageCopy.whyUs.boldSuffix}
-          />
-          <ul className="border-line divide-line mt-8 divide-y border-y">
-            {aboutPageCopy.whyUs.items.map((item) => (
-              <li key={item.lead} className="flex items-start gap-3 py-4">
-                <CheckCircleIcon className="text-teal mt-0.5 size-5 shrink-0" />
-                <p className="text-base leading-relaxed">
-                  <strong className="font-semibold">{item.lead}</strong>{" "}
-                  <span className="text-muted">{item.detail}</span>
-                </p>
+        <div className="shell grid gap-8 lg:grid-cols-12 lg:items-start">
+          <div className="bg-teal flex flex-col justify-between gap-6 rounded-2xl p-8 text-white lg:sticky lg:top-24 lg:col-span-5 lg:p-10">
+            <div>
+              <p className="text-xs font-semibold text-white/80">The Assets Xperts difference</p>
+              <h2 id="about-why-h" className="display mt-3 text-3xl text-white sm:text-4xl">
+                {aboutPageCopy.whyUs.title}{" "}
+                <span className="font-bold">{aboutPageCopy.whyUs.boldSuffix}</span>
+              </h2>
+              <p className="mt-4 text-base leading-relaxed text-white/90">
+                One accountable partner from acquisition and interior upgrade to leasing and
+                pre-leased exit.
+              </p>
+            </div>
+            <div>
+              <Link
+                href="/contact"
+                className="bg-paper text-ink hover:bg-sand btn inline-flex items-center gap-2"
+              >
+                <span>Discuss your building</span>
+                <ArrowRightIcon className="size-4" />
+              </Link>
+            </div>
+          </div>
+
+          <ul className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
+            {aboutPageCopy.whyUs.items.map((item, idx) => (
+              <li
+                key={item.lead}
+                className="border-line bg-paper hover:border-teal/50 flex flex-col justify-between gap-4 rounded-xl border p-6 transition-colors"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <span className="bg-sand border-line text-teal inline-flex size-9 items-center justify-center rounded-lg border">
+                    <CheckCircleIcon className="size-5" />
+                  </span>
+                  <span className="display text-teal/35 text-2xl font-bold tabular-nums">
+                    0{idx + 1}
+                  </span>
+                </div>
+                <div>
+                  <h3 className="text-ink text-base font-semibold leading-snug">{item.lead}</h3>
+                  <p className="text-muted mt-1.5 text-sm leading-relaxed">{item.detail}</p>
+                </div>
               </li>
             ))}
           </ul>

@@ -20,7 +20,22 @@ export function AvailableTabs({
   const [tab, setTab] = useState<"lease" | "sale">(initialTab);
   const current = tab === "lease" ? lease : sale;
 
-  if (lease.total === 0 && sale.total === 0) return null;
+  if (lease.total === 0 && sale.total === 0) {
+    return (
+      <section className="shell py-10 lg:py-14" aria-labelledby="available-now-h">
+        <h2 id="available-now-h" className="display text-3xl sm:text-4xl">
+          {homeCopy.available.title}{" "}
+          <span className="font-semibold">{homeCopy.available.boldSuffix}</span>
+        </h2>
+        <div className="panel bg-sand mt-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+          <p className="text-muted text-base">New space coming soon. Tell us what you need.</p>
+          <Link href="/contact" className="btn btn-primary shrink-0">
+            Enquire
+          </Link>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="shell py-10 lg:py-14" aria-labelledby="available-now-h">

@@ -19,7 +19,9 @@ export const audience = pgEnum("audience", [
   "broker",
   "investor",
   "owner",
+  "lease_out",
   "occupier",
+  "builder",
   "contractor",
   "other",
 ]);

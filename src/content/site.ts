@@ -60,7 +60,7 @@ export const sections: Record<
     label: "For lease",
     title: "Space for lease",
     intro: "Commercial space we own or manage across Delhi NCR. Every listing is direct.",
-    empty: "Nothing matches right now.",
+    empty: "New space coming soon. Tell us what you need.",
   },
   sale: {
     href: "/sale",
