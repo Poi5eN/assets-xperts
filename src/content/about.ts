@@ -2,7 +2,7 @@ export const aboutPageCopy = {
   intro: {
     title: "We manage",
     titleBold: "commercial assets.",
-    lead: "Assets Xperts takes commercial property through its whole life: we acquire and upgrade it, design and fit it out for its occupier, lease it through our broker and corporate network, manage its operations for its owner, and monetize it by selling it once it is leased.",
+    lead: "At Assets Xperts, we acquire, manage, upgrade and design commercial assets and handle, lease and sell them to create value.\nWith our vast broker network and corporate relationships we turn non productive assets to return yielding one.",
     punchline:
       "We turn dead assets to life: non-yielding, empty property into productive, return-yielding assets.",
   },
@@ -21,11 +21,11 @@ export const aboutPageCopy = {
       },
       {
         title: "Lease and manage.",
-        body: "We lease through our broker and corporate network and run the asset for its owner.",
+        body: "We lease through our broker network and corporate relationships and manage to yield best possible returns.",
       },
       {
-        title: "Sell pre-leased assets.",
-        body: "From leasing the asset to selling it at the best possible value: we monetize your asset.",
+        title: "Asset monetization.",
+        body: "From leasing the asset to selling it as pre-leased we ensure to monetize the asset at its best value",
       },
     ],
   },
@@ -35,23 +35,23 @@ export const aboutPageCopy = {
     items: [
       {
         lead: "Zero hassle to lease or sell.",
-        detail: "No platforms to search, no brokers to chase, no follow-ups for months.",
+        detail: "No platforms to search, no brokers to chase, no constant follow-ups, no waiting for months.",
       },
       {
-        lead: "A wide broker and corporate network",
+        lead: "A wide broker network and corporate/investor relationships",
         detail: "for leasing and selling.",
       },
       {
         lead: "In-house architect and contractor",
-        detail: "for design and build-to-suit.",
+        detail: "for upgradation, design and build-to-suit interiors.",
       },
       {
-        lead: "One operations team",
-        detail: "that manages modification, leasing and selling under one roof.",
+        lead: "Experienced operations team",
+        detail: "that manages the whole process from acquisition to desposition under one roof.",
       },
       {
         lead: "We co-invest.",
-        detail: "Where it makes sense we invest and partner in the asset alongside you.",
+        detail: "Wherever possible we invest and partner in the asset alongside you.",
       },
     ],
   },

@@ -34,7 +34,7 @@ export default async function AboutPage() {
               {aboutPageCopy.intro.title}{" "}
               <span className="font-bold">{aboutPageCopy.intro.titleBold}</span>
             </h1>
-            <p className="mt-6 text-lg leading-relaxed">{aboutPageCopy.intro.lead}</p>
+            <p className="mt-6 whitespace-pre-line text-md leading-relaxed">{aboutPageCopy.intro.lead}</p>
             <p className="border-teal text-ink mt-5 border-l-2 pl-4 text-base font-semibold leading-relaxed">
               {aboutPageCopy.intro.punchline}
             </p>

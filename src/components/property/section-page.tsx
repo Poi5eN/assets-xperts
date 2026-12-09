@@ -89,9 +89,9 @@ async function SectionListingsBody({ section, search }: { section: Section; sear
 
   return (
     <>
-      <div className="bg-sand border-line border-b pb-10">
+      <div className="bg-sand border-line border-b pt-2 pb-10">
         <div className="shell">
-          <div className="bg-paper border-line mt-4 rounded-lg border p-4">
+          <div className="bg-paper border-line rounded-lg border p-4">
             <div className="hidden sm:block">{FilterForm}</div>
             <details className="group sm:hidden" open={filtered}>
               <summary className="flex min-h-11 cursor-pointer items-center justify-between text-sm font-semibold">
