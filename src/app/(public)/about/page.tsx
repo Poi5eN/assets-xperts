@@ -4,22 +4,49 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { AboutDeliveredCarousel } from "@/components/property/about-delivered-carousel";
+// Preserved for future re-enable:
+// import { AboutDeliveredCarousel } from "@/components/property/about-delivered-carousel";
+import { WhyUsShowcase } from "@/components/about/why-us-showcase";
 import { LifecycleChain } from "@/components/property/lifecycle-chain";
-import { ArrowRightIcon, CheckCircleIcon } from "@/components/ui/icons";
-import { DeliveredStripSkeleton } from "@/components/ui/loading";
+import { RelationshipsMarquee } from "@/components/property/relationships-marquee";
+import { ArrowRightIcon } from "@/components/ui/icons";
 import { SectionHeader } from "@/components/ui/section-header";
 import { aboutPageCopy } from "@/content/about";
-import { listingsForSection } from "@/modules/listings/page-data";
+// import { listingsForSection } from "@/modules/listings/page-data";
+import { publicRelationships } from "@/modules/relationships/page-data";
 
 export const metadata: Metadata = {
   title: "About",
   description: aboutPageCopy.intro.lead,
 };
 
+/* Preserved for future re-enable:
 async function AboutDeliveredSection() {
   const { results } = await listingsForSection("delivered", {});
   return <AboutDeliveredCarousel items={results.items} />;
+}
+*/
+
+async function AboutRelationshipsSection() {
+  const items = await publicRelationships();
+  if (items.length === 0) return null;
+
+  return (
+    <section
+      className="bg-paper border-line border-t py-12 lg:py-16"
+      aria-labelledby="about-relationships-h"
+    >
+      <div className="shell">
+        <SectionHeader
+          id="about-relationships-h"
+          title="Our Clients &"
+          boldSuffix="Relationships"
+          subtitle="Organisations we have worked with"
+        />
+        <RelationshipsMarquee items={items} />
+      </div>
+    </section>
+  );
 }
 
 export default async function AboutPage() {
@@ -37,9 +64,25 @@ export default async function AboutPage() {
             <p className="mt-6 whitespace-pre-line text-md leading-relaxed">
               {aboutPageCopy.intro.lead}
             </p>
-            <p className="border-teal text-ink mt-5 border-l-2 pl-4 text-base font-semibold leading-relaxed">
-              {aboutPageCopy.intro.punchline}
+            <p className="text-muted mt-3 text-sm leading-relaxed sm:text-base">
+              {aboutPageCopy.intro.workWithLine}
             </p>
+            <div className="bg-paper border-line mt-6 rounded-xl border p-4 sm:p-5">
+              <p className="text-teal text-xs font-semibold">{aboutPageCopy.intro.turnEyebrow}</p>
+              <ul className="mt-3 flex flex-col gap-2">
+                {aboutPageCopy.intro.turnStatements.map((line, idx) => (
+                  <li
+                    key={line}
+                    className="border-line bg-sand/55 flex items-center gap-3 rounded-lg border px-3.5 py-2.5"
+                  >
+                    <span className="bg-teal/10 text-teal inline-flex size-6 shrink-0 items-center justify-center rounded-md text-xs font-bold tabular-nums">
+                      0{idx + 1}
+                    </span>
+                    <span className="text-ink text-sm font-semibold sm:text-base">{line}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/lease" className="btn btn-primary group">
                 <span>See space for lease</span>
@@ -64,74 +107,41 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      {/* 2. What we do: four connected steps */}
-      <section className="shell py-12 lg:py-16" aria-labelledby="about-what-h">
-        <SectionHeader
-          id="about-what-h"
-          title={aboutPageCopy.whatWeDo.title}
-          boldSuffix={aboutPageCopy.whatWeDo.boldSuffix}
-          subtitle={aboutPageCopy.whatWeDo.subtitle}
-        />
-        <LifecycleChain steps={aboutPageCopy.whatWeDo.steps} />
-      </section>
-
-      {/* 3. Why Assets Xperts: warm asymmetric architectural showcase */}
+      {/* 2. What we do: four connected steps on subtle tinted surface */}
       <section
-        className="bg-sand border-line border-t py-14 lg:py-20"
-        aria-labelledby="about-why-h"
+        className="bg-teal/[0.03] border-line border-t py-12 lg:py-16"
+        aria-labelledby="about-what-h"
       >
-        <div className="shell grid gap-8 lg:grid-cols-12 lg:items-start">
-          <div className="bg-teal flex flex-col justify-between gap-6 rounded-2xl p-8 text-white lg:sticky lg:top-24 lg:col-span-5 lg:p-10">
-            <div>
-              <p className="text-xs font-semibold text-white/80">The Assets Xperts difference</p>
-              <h2 id="about-why-h" className="display mt-3 text-3xl text-white sm:text-4xl">
-                {aboutPageCopy.whyUs.title}{" "}
-                <span className="font-bold">{aboutPageCopy.whyUs.boldSuffix}</span>
-              </h2>
-              <p className="mt-4 text-base leading-relaxed text-white/90">
-                One accountable partner from acquisition and interior upgrade to leasing and
-                pre-leased exit.
-              </p>
-            </div>
-            <div>
-              <Link
-                href="/contact"
-                className="bg-paper text-ink hover:bg-sand btn inline-flex items-center gap-2"
-              >
-                <span>Discuss your building</span>
-                <ArrowRightIcon className="size-4" />
-              </Link>
-            </div>
-          </div>
-
-          <ul className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
-            {aboutPageCopy.whyUs.items.map((item, idx) => (
-              <li
-                key={item.lead}
-                className="border-line bg-paper hover:border-teal/50 flex flex-col justify-between gap-4 rounded-xl border p-6 transition-colors"
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <span className="bg-sand border-line text-teal inline-flex size-9 items-center justify-center rounded-lg border">
-                    <CheckCircleIcon className="size-5" />
-                  </span>
-                  <span className="display text-teal/35 text-2xl font-bold tabular-nums">
-                    0{idx + 1}
-                  </span>
-                </div>
-                <div>
-                  <h3 className="text-ink text-base font-semibold leading-snug">{item.lead}</h3>
-                  <p className="text-muted mt-1.5 text-sm leading-relaxed">{item.detail}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
+        <div className="shell">
+          <SectionHeader
+            id="about-what-h"
+            title={aboutPageCopy.whatWeDo.title}
+            boldSuffix={aboutPageCopy.whatWeDo.boldSuffix}
+          />
+          <LifecycleChain steps={aboutPageCopy.whatWeDo.steps} />
         </div>
       </section>
 
-      {/* 4. Delivered across Delhi NCR carousel */}
-      <Suspense fallback={<DeliveredStripSkeleton />}>
-        <AboutDeliveredSection />
+      {/* 3. Why Assets Xperts: interactive architectural showcase */}
+      <section
+        className="bg-sand border-line border-t py-12 lg:py-16"
+        aria-labelledby="about-why-h"
+      >
+        <WhyUsShowcase
+          title={aboutPageCopy.whyUs.title}
+          boldSuffix={aboutPageCopy.whyUs.boldSuffix}
+          subtitle={aboutPageCopy.whyUs.subtitle}
+          items={aboutPageCopy.whyUs.items}
+        />
+      </section>
+
+      {/* 4. Our Clients & Relationships (Delivered carousel commented out per meeting) */}
+      <Suspense fallback={null}>
+        <AboutRelationshipsSection />
       </Suspense>
+      {/* <Suspense fallback={<DeliveredStripSkeleton />}>
+        <AboutDeliveredSection />
+      </Suspense> */}
     </main>
   );
 }

@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { ArrowRightIcon } from "@/components/ui/icons";
-import { propertyCopy } from "@/content/pages";
 import type { Section } from "@/modules/listings/domain";
 import type { ListingCard as Card } from "@/modules/listings/public-queries";
 
@@ -15,20 +14,6 @@ export function ListingCard({
   section?: Section;
   priority?: boolean;
 }) {
-  const badge =
-    section === "sale" && card.preLeased
-      ? propertyCopy.preLeasedBadge
-      : section === "lease"
-        ? "For lease"
-        : null;
-
-  const badgeTone =
-    section === "lease"
-      ? "bg-teal text-white"
-      : section === "sale"
-        ? "bg-stone text-ink"
-        : "bg-ink text-white";
-
   const previewText =
     section === "sale"
       ? (card.publicTenantSummary ?? card.summary)
@@ -47,20 +32,16 @@ export function ListingCard({
             className="object-cover"
           />
         )}
-        {badge && (
-          <span
-            className={`absolute top-3 left-3 rounded-md px-2.5 py-1 text-xs font-semibold ${badgeTone}`}
-          >
-            {badge}
+        {card.typeName && (
+          <span className="bg-ink/90 absolute top-3 left-3 rounded-md px-2.5 py-1 text-xs font-semibold text-white">
+            {card.typeName}
           </span>
         )}
       </div>
 
       <div className="flex flex-1 flex-col justify-between gap-3 p-5">
         <div>
-          <p className="text-muted truncate text-xs font-medium">
-            {card.typeName}, {card.place}
-          </p>
+          <p className="text-muted truncate text-xs font-medium">{card.place}</p>
           <h3 className="mt-1.5 line-clamp-1 text-lg font-semibold leading-snug">
             <Link
               href={`/properties/${card.slug}`}

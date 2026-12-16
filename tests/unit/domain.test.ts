@@ -4,6 +4,8 @@ import { agreementInput } from "@/modules/agreements/validation";
 import { hashPassword, verifyPassword } from "@/modules/auth/password";
 import { can } from "@/modules/auth/policy";
 import { AUDIENCES, enquiryInput, intentToAudience } from "@/modules/enquiries/validation";
+import { mediaUrl } from "@/modules/media/url";
+import { NEWSDATA_CRE_QUERY } from "@/modules/news/newsdata";
 import { assertCanPublishRelationship } from "@/modules/relationships/service";
 import {
   buildDeliveryStory,
@@ -199,5 +201,15 @@ describe("security primitives", () => {
     expect(() =>
       assertCanPublishRelationship({ isPublished: false, permissionConfirmed: false }),
     ).not.toThrow();
+  });
+
+  it("keeps NewsData free-tier query <= 100 chars and resolves R2 mediaUrl", () => {
+    expect(NEWSDATA_CRE_QUERY.length).toBeLessThanOrEqual(100);
+    expect(mediaUrl("properties/abc/hero.jpg")).toBe("/media/properties/abc/hero.jpg");
+    process.env.NEXT_PUBLIC_MEDIA_BASE_URL = "https://media.assetsxperts.in/";
+    expect(mediaUrl("properties/abc/hero.jpg")).toBe(
+      "https://media.assetsxperts.in/properties/abc/hero.jpg",
+    );
+    delete process.env.NEXT_PUBLIC_MEDIA_BASE_URL;
   });
 });

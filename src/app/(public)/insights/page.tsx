@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 async function InsightsFeedBody() {
-  const items = await publicInsights(40);
+  const items = await publicInsights(10);
 
   if (items.length === 0) {
     return (
@@ -53,21 +53,32 @@ export default async function InsightsPage() {
 
   return (
     <main id="main">
-      <section className="bg-sand border-line border-b py-10 lg:py-14">
-        <div className="shell grid items-start gap-8 lg:grid-cols-12">
+      <section className="bg-sand border-line border-b py-7 lg:py-9">
+        <div className="shell grid items-center gap-6 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <h1 className="display text-4xl sm:text-5xl">Insights</h1>
-            <p className="text-muted mt-4 max-w-2xl text-lg leading-relaxed">
+            <p className="text-muted mt-3 max-w-2xl text-base leading-relaxed sm:text-lg">
               Real estate news that matters to commercial property in India, briefly and on the day
               it breaks, with links to the original.
             </p>
+            <ul className="mt-4 flex flex-wrap gap-2 text-xs font-medium">
+              <li className="border-line bg-paper text-ink rounded-full border px-3 py-1">
+                Delhi NCR commercial
+              </li>
+              <li className="border-line bg-paper text-ink rounded-full border px-3 py-1">
+                RBI &amp; RERA policy
+              </li>
+              <li className="border-line bg-paper text-ink rounded-full border px-3 py-1">
+                Yields &amp; leasing
+              </li>
+            </ul>
           </div>
-          <div className="panel lg:col-span-5">
-            <h2 className="text-lg font-semibold">Daily real estate brief</h2>
-            <p className="text-muted mt-1 text-sm">
+          <div className="panel bg-paper p-4 sm:p-5 lg:col-span-5">
+            <h2 className="text-base font-semibold sm:text-lg">Daily real estate brief</h2>
+            <p className="text-muted mt-0.5 text-xs sm:text-sm">
               Get the day&apos;s commercial real estate news in your inbox.
             </p>
-            <div className="mt-4">
+            <div className="mt-3">
               <SubscribeForm />
             </div>
           </div>

@@ -65,9 +65,10 @@ export const sections: Record<
   sale: {
     href: "/sale",
     label: "For sale",
-    title: "Pre-leased assets for sale",
-    intro: "Leased commercial property, offered by us directly or on the owner's authority.",
-    empty: "No pre-leased assets are on sale right now.",
+    title: "Assets for sale",
+    intro:
+      "Pre-leased and vacant commercial properties, offered directly or on the owner's authority.",
+    empty: "No commercial assets are on sale right now.",
   },
 };
 

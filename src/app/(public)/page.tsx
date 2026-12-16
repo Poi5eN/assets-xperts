@@ -8,14 +8,14 @@ import { DeliveredStrip } from "@/components/property/delivered-strip";
 import { LifecycleChain } from "@/components/property/lifecycle-chain";
 import { RelationshipsMarquee } from "@/components/property/relationships-marquee";
 import {
-  ArrowDownIcon,
   ArrowRightIcon,
-  BriefcaseIcon,
-  BuildingIcon,
-  HandshakeIcon,
-  KeyRoundIcon,
-  RulerIcon,
-  TrendingUpIcon,
+  // Preserved for future Who We Work With re-enable:
+  // BriefcaseIcon,
+  // BuildingIcon,
+  // HandshakeIcon,
+  // KeyRoundIcon,
+  // RulerIcon,
+  // TrendingUpIcon,
 } from "@/components/ui/icons";
 import {
   DeliveredStripSkeleton,
@@ -124,6 +124,25 @@ async function HomeRelationshipsSection({
   );
 }
 
+const INSIGHT_COVERS = [
+  "/images/commercial/campus-building.jpg",
+  "/images/commercial/lobby-glass.jpg",
+  "/images/commercial/office-interior-1.jpg",
+] as const;
+
+function decodeSummary(text: string): string {
+  return text
+    .replaceAll("&#8377;", "₹")
+    .replaceAll("&nbsp;", " ")
+    .replaceAll("&amp;", "&")
+    .replaceAll("&quot;", '"')
+    .replaceAll("&#39;", "'")
+    .replaceAll("&rsquo;", "’")
+    .replaceAll("&lsquo;", "‘")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 async function HomeInsightsSection({
   insightsPromise,
 }: {
@@ -150,50 +169,63 @@ async function HomeInsightsSection({
           </Link>
         </div>
       ) : (
-        <ul className="mt-8 grid gap-6 md:grid-cols-3">
-          {latestInsights.map((brief, idx) => (
-            <li key={brief.id}>
-              <Reveal delayMs={idx * 60} className="h-full">
-                <article className="border-line bg-paper hover:border-teal/60 flex h-full flex-col justify-between overflow-hidden rounded-xl border transition-colors duration-200">
-                  <div>
-                    <div className="bg-sand/65 border-line flex items-center justify-between gap-2 border-b px-5 py-3 text-xs">
-                      <span className="text-teal font-semibold">{brief.sourceName}</span>
-                      <span className="text-muted font-medium tabular-nums">
-                        {formatTimeAgo(brief.sourcePublishedAt)}
-                      </span>
+        <ul className="mt-7 grid gap-5 md:grid-cols-3">
+          {latestInsights.map((brief, idx) => {
+            const coverSrc = INSIGHT_COVERS[idx % INSIGHT_COVERS.length]!;
+            const cleanSummary = decodeSummary(brief.summary);
+
+            return (
+              <li key={brief.id}>
+                <Reveal delayMs={idx * 60} className="h-full">
+                  <article className="group border-line bg-paper hover:border-teal/60 flex h-full flex-col justify-between rounded-xl border p-4 transition-colors duration-200">
+                    <div>
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <span className="text-teal truncate font-semibold">{brief.sourceName}</span>
+                        <span className="text-muted shrink-0 font-medium tabular-nums">
+                          {formatTimeAgo(brief.sourcePublishedAt)}
+                        </span>
+                      </div>
+
+                      <div className="mt-3 flex items-start gap-3">
+                        <h3 className="display text-ink min-w-0 flex-1 line-clamp-2 text-base font-semibold leading-snug">
+                          {brief.headline}
+                        </h3>
+                        <div className="bg-sand border-line relative size-14 shrink-0 overflow-hidden rounded-lg border">
+                          <Image src={coverSrc} alt="" fill sizes="56px" className="object-cover" />
+                        </div>
+                      </div>
+
+                      <p className="text-muted mt-2.5 line-clamp-2 text-xs leading-relaxed sm:text-sm">
+                        {cleanSummary}
+                      </p>
                     </div>
-                    <div className="p-5 sm:p-6">
-                      <h3 className="display text-ink text-lg font-semibold leading-snug">
-                        {brief.headline}
-                      </h3>
-                      <p className="text-muted mt-2.5 text-sm leading-relaxed">{brief.summary}</p>
+
+                    <div className="border-line mt-3.5 border-t pt-2.5">
+                      {brief.originalUrl ? (
+                        <a
+                          href={brief.originalUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-teal hover:text-teal-dark inline-flex items-center gap-1.5 text-xs font-semibold underline underline-offset-4 sm:text-sm"
+                        >
+                          <span>Read at {brief.sourceName}</span>
+                          <ArrowRightIcon className="size-3.5 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5" />
+                        </a>
+                      ) : (
+                        <Link
+                          href="/insights"
+                          className="text-teal hover:text-teal-dark inline-flex items-center gap-1.5 text-xs font-semibold underline underline-offset-4 sm:text-sm"
+                        >
+                          <span>Read brief</span>
+                          <ArrowRightIcon className="size-3.5 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5" />
+                        </Link>
+                      )}
                     </div>
-                  </div>
-                  <div className="border-line bg-sand/30 border-t px-5 py-3.5 sm:px-6">
-                    {brief.originalUrl ? (
-                      <a
-                        href={brief.originalUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-teal hover:text-teal-dark group inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4"
-                      >
-                        <span>Read at {brief.sourceName}</span>
-                        <ArrowRightIcon className="size-3.5 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5" />
-                      </a>
-                    ) : (
-                      <Link
-                        href="/insights"
-                        className="text-teal hover:text-teal-dark group inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4"
-                      >
-                        <span>Read brief</span>
-                        <ArrowRightIcon className="size-3.5 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5" />
-                      </Link>
-                    )}
-                  </div>
-                </article>
-              </Reveal>
-            </li>
-          ))}
+                  </article>
+                </Reveal>
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>
@@ -215,7 +247,7 @@ export default async function HomePage() {
   return (
     <main id="main">
       {/* 1. Full-viewport banner: Header (4.5rem) + full-width Hero cover 100dvh on every screen size */}
-      <section className="bg-ink relative flex min-h-[calc(100dvh-4.5rem)] flex-col justify-end overflow-hidden text-white">
+      <section className="bg-ink relative flex min-h-[calc(100dvh-4.5rem)] flex-col overflow-hidden text-white">
         <Image
           src="/images/commercial/hero-tower.jpg"
           alt="Glass commercial office towers managed across Delhi NCR"
@@ -225,116 +257,79 @@ export default async function HomePage() {
           sizes="100vw"
           className="object-cover object-center"
         />
-        <div className="from-ink/92 via-ink/55 to-ink/20 absolute inset-0 bg-linear-to-t" />
+        <div className="from-ink/90 via-ink/50 to-ink/20 absolute inset-0 bg-linear-to-t" />
         <div className="from-ink/70 via-ink/20 absolute inset-0 bg-linear-to-r to-transparent" />
 
-        <div className="shell rise relative py-10 sm:py-14 lg:py-16">
-          <h1 className="display max-w-3xl text-4xl sm:text-5xl lg:text-6xl">
-            {homeCopy.hero.headlineLight}{" "}
-            <span className="font-bold">{homeCopy.hero.headlineBold}</span>
-          </h1>
-          <p className="mt-4 max-w-2xl text-base text-white/85 sm:text-lg">
-            {homeCopy.hero.support}
-          </p>
-          <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex flex-wrap gap-3">
-              <Link href={homeCopy.hero.primaryCta.href} className="btn btn-primary group">
-                <span>{homeCopy.hero.primaryCta.label}</span>
-                <ArrowRightIcon className="size-4 transition-transform duration-200 motion-safe:group-hover:translate-x-1" />
-              </Link>
-              <Link
-                href={homeCopy.hero.secondaryCta.href}
-                className="bg-paper text-ink hover:bg-sand btn"
-              >
-                {homeCopy.hero.secondaryCta.label}
-              </Link>
+        <div className="shell rise relative flex flex-1 flex-col justify-end py-10 sm:py-14 lg:py-16">
+          <div className="grid flex-1 items-end gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-8 lg:self-end">
+              <h1 className="display max-w-3xl text-4xl sm:text-5xl lg:text-6xl">
+                {homeCopy.hero.headlineLight}{" "}
+                <span className="font-bold">{homeCopy.hero.headlineBold}</span>
+              </h1>
+              <p className="mt-4 max-w-2xl text-base text-white/85 sm:text-lg">
+                {homeCopy.hero.support}
+              </p>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <Link href={homeCopy.hero.primaryCta.href} className="btn btn-primary group">
+                  <span>{homeCopy.hero.primaryCta.label}</span>
+                  <ArrowRightIcon className="size-4 transition-transform duration-200 motion-safe:group-hover:translate-x-1" />
+                </Link>
+                <Link
+                  href={homeCopy.hero.secondaryCta.href}
+                  className="bg-paper text-ink hover:bg-sand btn"
+                >
+                  {homeCopy.hero.secondaryCta.label}
+                </Link>
+              </div>
             </div>
-            <a
-              href="#available-now-h"
-              className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-white/85 transition-colors hover:text-white"
-            >
-              <span>{homeCopy.hero.scrollCue}</span>
-              <ArrowDownIcon className="size-4" />
-            </a>
+
+            {/* Preserved for future re-enable:
+            <div className="lg:col-span-4 lg:flex lg:justify-end lg:self-center">
+              <nav
+                aria-label="Browse properties"
+                className="flex flex-wrap gap-2.5 lg:flex-col lg:items-end"
+              >
+                {homeCopy.hero.quickLinks.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className="group inline-flex min-w-36 items-center justify-between gap-2.5 rounded-full border border-white/30 bg-white/15 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur-md transition-[background-color,border-color] duration-200 hover:border-white/55 hover:bg-white/25"
+                  >
+                    <span>{item.label}</span>
+                    <ArrowRightIcon className="size-4 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5" />
+                  </Link>
+                ))}
+              </nav>
+            </div>
+            */}
           </div>
         </div>
       </section>
 
-      {/* 2. Available now: streamed independently */}
+      {/* 2. Available now: For lease + For sale */}
       <Suspense fallback={<ListingsGridSkeleton count={3} />}>
         <HomeAvailableSection overviewPromise={overviewPromise} />
       </Suspense>
 
-      {/* 3. What we do: clockwise 2x2 connected journey */}
-      <section className="bg-sand border-line border-y py-12 lg:py-16" aria-labelledby="services-h">
+      {/* 3. Recently delivered */}
+      <Suspense fallback={<DeliveredStripSkeleton />}>
+        <HomeDeliveredSection overviewPromise={overviewPromise} />
+      </Suspense>
+
+      {/* 4. What we do: clockwise 2x2 connected journey on subtle tinted backdrop */}
+      <section
+        className="bg-sand/75 border-line border-y py-12 lg:py-16"
+        aria-labelledby="services-h"
+      >
         <div className="shell">
           <SectionHeader
             id="services-h"
             title={homeCopy.services.title}
             boldSuffix={homeCopy.services.boldSuffix}
-            subtitle={homeCopy.services.subtitle}
             action={{ label: "About our model", href: "/about" }}
           />
           <LifecycleChain steps={aboutPageCopy.whatWeDo.steps} />
-        </div>
-      </section>
-
-      {/* 4. Who we work with: gentle architectural 6-column directory */}
-      <section
-        className="bg-paper border-line border-b py-10 lg:py-12"
-        aria-labelledby="audiences-h"
-      >
-        <div className="shell">
-          <SectionHeader id="audiences-h" title="Who" boldSuffix="we work with" />
-          <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            {homeCopy.audiences.map((item, idx) => {
-              const Icon =
-                item.icon === "investors"
-                  ? TrendingUpIcon
-                  : item.icon === "sellers"
-                    ? KeyRoundIcon
-                    : item.icon === "buyers"
-                      ? BriefcaseIcon
-                      : item.icon === "corporate"
-                        ? BuildingIcon
-                        : item.icon === "brokers"
-                          ? HandshakeIcon
-                          : RulerIcon;
-
-              const iconTone =
-                item.icon === "investors"
-                  ? "text-teal"
-                  : item.icon === "sellers"
-                    ? "text-amber-700"
-                    : item.icon === "buyers"
-                      ? "text-emerald-700"
-                      : item.icon === "corporate"
-                        ? "text-sky-700"
-                        : item.icon === "brokers"
-                          ? "text-teal-dark"
-                          : "text-stone-700";
-
-              return (
-                <li key={item.title}>
-                  <Reveal delayMs={idx * 30} className="h-full">
-                    <Link
-                      href={item.href}
-                      className="border-line bg-sand/55 hover:border-teal/50 hover:bg-sand group flex h-full flex-col items-center justify-center gap-3 rounded-xl border px-2.5 py-5 text-center transition-colors duration-200"
-                    >
-                      <span
-                        className={`bg-paper border-line inline-flex size-10 items-center justify-center rounded-xl border transition-colors duration-200 group-hover:border-teal/40 ${iconTone}`}
-                      >
-                        <Icon className="size-5" />
-                      </span>
-                      <span className="text-ink group-hover:text-teal text-[13px] font-semibold tracking-tight whitespace-nowrap transition-colors">
-                        {item.title}
-                      </span>
-                    </Link>
-                  </Reveal>
-                </li>
-              );
-            })}
-          </ul>
         </div>
       </section>
 
@@ -343,17 +338,18 @@ export default async function HomePage() {
         <HomeRelationshipsSection relationshipsPromise={relationshipsPromise} />
       </Suspense>
 
-      {/* 6. Delivered strip: streamed independently */}
-      <Suspense fallback={<DeliveredStripSkeleton />}>
-        <HomeDeliveredSection overviewPromise={overviewPromise} />
-      </Suspense>
+      {/* Who we work with & Our Clients & Relationships moved to /about — preserved here commented out
+      <section className="bg-paper border-line border-b py-10 lg:py-12" aria-labelledby="audiences-h">
+        ...
+      </section>
+      */}
 
-      {/* 7. Insights block: streamed independently */}
+      {/* 5. Insights block: streamed independently */}
       <Suspense fallback={<InsightsGridSkeleton count={3} />}>
         <HomeInsightsSection insightsPromise={insightsPromise} />
       </Suspense>
 
-      {/* 9. Contact band */}
+      {/* 6. Contact band */}
       <section className="shell py-12 lg:py-16">
         <Reveal>
           <div className="bg-sand border-line flex flex-col items-start justify-between gap-6 rounded-lg border p-8 sm:flex-row sm:items-center sm:p-10">

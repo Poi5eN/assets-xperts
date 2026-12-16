@@ -39,7 +39,18 @@ export function formatPrice(amount: number | null, basis: PriceBasis | null): st
   return `${formatInr(amount)}${basisSuffix[basis]}`;
 }
 
-export const formatMonth = (isoDate: string) => monthYear.format(new Date(`${isoDate}T00:00:00Z`));
+export const formatMonth = (isoDate: string): string => {
+  if (!isoDate) return "";
+  const trimmed = isoDate.trim();
+  const normalized = /^\d{4}-\d{2}-\d{2}$/.test(trimmed)
+    ? `${trimmed}T00:00:00Z`
+    : /^\d{4}-\d{2}$/.test(trimmed)
+      ? `${trimmed}-01T00:00:00Z`
+      : trimmed;
+  const date = new Date(normalized);
+  if (Number.isNaN(date.getTime())) return trimmed;
+  return monthYear.format(date);
+};
 export const formatDate = (date: Date) => fullDate.format(date);
 
 /** Today's date in the business time zone, as YYYY-MM-DD. */

@@ -22,9 +22,16 @@ import { formatAreaRange, formatPrice } from "@/modules/shared/format";
 type RawSnapshot = typeof snapshot;
 
 function toPhoto(m: RawSnapshot["media"][number]): Photo {
+  const base = (
+    process.env.NEXT_PUBLIC_MEDIA_BASE_URL ??
+    process.env.NEXT_PUBLIC_R2_PUBLIC_URL ??
+    ""
+  )
+    .trim()
+    .replace(/\/+$/, "");
   return {
     id: m.id,
-    src: m.localSrc,
+    src: base ? `${base}/${m.storage_key.replace(/^\/+/, "")}` : m.localSrc,
     alt: m.alt,
     width: m.width,
     height: m.height,

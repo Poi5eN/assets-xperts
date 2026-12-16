@@ -8,17 +8,20 @@ export interface RelationshipItem {
 
 function LogoMark({ item }: { item: RelationshipItem }) {
   return (
-    <div className="flex h-16 w-44 shrink-0 items-center justify-center px-4">
+    <div
+      title={item.name}
+      className="flex h-20 w-48 shrink-0 items-center justify-center px-3 sm:h-24 sm:w-56"
+    >
       {item.logoUrl ? (
         <Image
           src={item.logoUrl}
           alt={item.name}
-          width={150}
-          height={48}
-          className="max-h-11 w-auto max-w-[140px] object-contain opacity-90 transition-opacity duration-200 hover:opacity-100"
+          width={200}
+          height={72}
+          className="max-h-14 w-auto max-w-[180px] object-contain sm:max-h-16 sm:max-w-[200px]"
         />
       ) : (
-        <span className="display text-ink/80 text-base font-bold tracking-tight whitespace-nowrap">
+        <span className="display text-ink text-lg font-bold tracking-tight whitespace-nowrap">
           {item.name}
         </span>
       )}
@@ -31,10 +34,10 @@ export function RelationshipsMarquee({ items }: { items: RelationshipItem[] }) {
 
   return (
     <div
-      className="marquee-wrap relative mt-8 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]"
+      className="marquee-wrap relative mt-8 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]"
       aria-label="Organisations we have worked with"
     >
-      <div className="marquee-track items-center gap-6 py-2">
+      <div className="marquee-track items-center gap-8 py-2">
         {items.map((item) => (
           <LogoMark key={`a-${item.id}`} item={item} />
         ))}

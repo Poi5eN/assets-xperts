@@ -3,13 +3,20 @@ export const aboutPageCopy = {
     title: "We manage",
     titleBold: "commercial assets.",
     lead: "At Assets Xperts, we acquire, manage, upgrade and design commercial assets, and lease and sell them to create value.\nWith our vast broker network and corporate relationships we turn non productive assets to return yielding one.",
+    workWithLine:
+      "We work with investors, sellers, buyers, co-producers, brokers/partners and interior contractors to ensure a smooth experience.",
+    turnEyebrow: "We turn",
+    turnStatements: [
+      "Dead assets to life",
+      "Non-yielding assets to return yielding assets",
+      "Vacant assets to leased assets",
+    ],
     punchline:
       "We turn dead assets to life: non-yielding, empty property into productive, return-yielding assets.",
   },
   whatWeDo: {
     title: "What",
     boldSuffix: "we do",
-    subtitle: "Four connected stages across the life of a commercial building.",
     steps: [
       {
         title: "Acquire and upgrade.",
@@ -32,6 +39,7 @@ export const aboutPageCopy = {
   whyUs: {
     title: "Why",
     boldSuffix: "Assets Xperts",
+    subtitle: "One accountable partner from acquisition to monetize your real estate asset.",
     items: [
       {
         lead: "Zero hassle to lease or sell.",

@@ -39,69 +39,77 @@ export function SocialFeedGrid({ posts }: { posts: SocialPostCardItem[] }) {
 
   return (
     <>
-      <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {posts.map((post) => (
           <li key={post.id}>
-            <article className="border-line bg-paper hover:border-teal/50 flex h-full flex-col overflow-hidden rounded-xl border transition-colors">
-              {post.imageSrc && (
-                <button
-                  type="button"
-                  onClick={() => setSelected(post)}
-                  aria-label={`Preview ${post.platformLabel} post`}
-                  className="bg-sand border-line group relative aspect-[16/10] w-full overflow-hidden border-b text-left"
-                >
-                  <Image
-                    src={post.imageSrc}
-                    alt=""
-                    fill
-                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                    className="object-cover"
-                  />
-                  <span
-                    aria-hidden="true"
-                    className="bg-ink/0 group-hover:bg-ink/15 pointer-events-none absolute inset-0 transition-colors"
-                  />
-                </button>
-              )}
-              <div className="flex flex-1 flex-col justify-between gap-4 p-5">
-                <div>
-                  <div className="text-muted flex items-center justify-between gap-2 text-xs font-medium">
-                    <span className="bg-sand border-line text-teal rounded-md border px-2.5 py-0.5 font-semibold">
-                      {post.platformLabel}
+            <article className="group border-line bg-paper hover:border-teal/55 flex h-full flex-col justify-between overflow-hidden rounded-xl border transition-colors duration-200">
+              <div>
+                <div className="border-line flex items-center justify-between gap-2 border-b px-4 py-3">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span className="bg-teal inline-flex size-7 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white">
+                      AX
                     </span>
-                    <time dateTime={post.publishedDate} className="tabular-nums">
-                      {post.dateLabel}
-                    </time>
+                    <div className="min-w-0">
+                      <p className="text-ink truncate text-xs font-semibold">Assets Xperts</p>
+                      <time
+                        dateTime={post.publishedDate}
+                        className="text-muted block text-[11px] tabular-nums"
+                      >
+                        {post.dateLabel}
+                      </time>
+                    </div>
                   </div>
-                  <p className="text-ink mt-3 text-sm leading-relaxed">{post.caption}</p>
+                  <span className="bg-sand border-line text-teal shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold">
+                    {post.platformLabel}
+                  </span>
                 </div>
-                <div className="border-line flex flex-wrap items-center justify-between gap-3 border-t pt-3.5 text-sm">
+
+                {post.imageSrc && (
                   <button
                     type="button"
                     onClick={() => setSelected(post)}
-                    className="text-ink hover:text-teal text-xs font-semibold underline underline-offset-4"
+                    aria-label={`Preview ${post.platformLabel} post`}
+                    className="bg-sand border-line relative block aspect-[16/10] w-full cursor-pointer overflow-hidden border-b text-left"
                   >
-                    Quick view
+                    <Image
+                      src={post.imageSrc}
+                      alt=""
+                      fill
+                      sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                      className="object-cover"
+                    />
                   </button>
-                  <div className="flex items-center gap-3">
-                    {post.propertySlug && post.propertyName && (
-                      <Link
-                        href={`/properties/${post.propertySlug}`}
-                        className="text-muted hover:text-ink text-xs underline underline-offset-4"
-                      >
-                        {post.propertyName}
-                      </Link>
-                    )}
-                    <a
-                      href={post.postUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-teal inline-flex items-center gap-1.5 text-xs font-semibold underline underline-offset-4"
+                )}
+
+                <p className="text-ink line-clamp-3 p-4 text-sm leading-relaxed">{post.caption}</p>
+              </div>
+
+              <div className="border-line bg-sand/35 flex flex-wrap items-center justify-between gap-3 border-t px-4 py-2.5">
+                <button
+                  type="button"
+                  onClick={() => setSelected(post)}
+                  className="text-ink hover:text-teal cursor-pointer text-xs font-semibold underline underline-offset-4"
+                >
+                  Quick view
+                </button>
+                <div className="flex items-center gap-3">
+                  {post.propertySlug && post.propertyName && (
+                    <Link
+                      href={`/properties/${post.propertySlug}`}
+                      className="text-muted hover:text-ink text-xs underline underline-offset-4"
                     >
-                      <span>Open on {post.platformLabel}</span>
-                      <ArrowRightIcon className="size-3.5" />
-                    </a>
-                  </div>
+                      {post.propertyName}
+                    </Link>
+                  )}
+                  <a
+                    href={post.postUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-teal hover:text-teal-dark inline-flex items-center gap-1 text-xs font-semibold underline underline-offset-4"
+                  >
+                    <span>Open post</span>
+                    <ArrowRightIcon className="size-3.5 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5" />
+                  </a>
                 </div>
               </div>
             </article>
