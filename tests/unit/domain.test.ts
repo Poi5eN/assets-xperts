@@ -12,9 +12,15 @@ import {
   calculateGrossYield,
   missingForPublish,
   nextStatuses,
+  shouldExposeInSection,
   type ReadinessInput,
 } from "@/modules/listings/domain";
-import { offeringInput, parseAttributes, sectionFilters } from "@/modules/listings/validation";
+import {
+  offeringInput,
+  parseAttributes,
+  parseSaleDealSummary,
+  sectionFilters,
+} from "@/modules/listings/validation";
 import { formatInr, formatPrice, slugify, todayIso } from "@/modules/shared/format";
 
 const ready: ReadinessInput = {
@@ -80,6 +86,62 @@ describe("publish rules", () => {
     expect(nextStatuses("available")).not.toContain("closed");
     expect(nextStatuses("under_offer")).not.toContain("closed");
     expect(nextStatuses("closed")).toEqual([]);
+  });
+
+  it("blocks non-pre-leased and inactive assets from public sale listings", () => {
+    expect(
+      shouldExposeInSection({
+        section: "sale",
+        isActive: true,
+        preLeased: false,
+        hasOpenOffering: true,
+        hasPublicDelivery: true,
+      }),
+    ).toBe(false);
+    expect(
+      shouldExposeInSection({
+        section: "lease",
+        isActive: true,
+        preLeased: false,
+        hasOpenOffering: true,
+        hasPublicDelivery: true,
+      }),
+    ).toBe(true);
+    expect(
+      shouldExposeInSection({
+        section: "lease",
+        isActive: false,
+        preLeased: false,
+        hasOpenOffering: true,
+        hasPublicDelivery: false,
+      }),
+    ).toBe(false);
+    expect(
+      shouldExposeInSection({
+        section: "sale",
+        isActive: true,
+        preLeased: true,
+        hasOpenOffering: true,
+        hasPublicDelivery: false,
+      }),
+    ).toBe(true);
+  });
+
+  it("parses commencement date and unit size note in sale deal summary without exposing ROI", () => {
+    const fd = new FormData();
+    fd.set("deal.commencementDate", "2024-06-01");
+    fd.set("deal.commencementDatePublic", "on");
+    fd.set("deal.unitSizesNote", "535 & 850 sq ft multiples");
+    fd.set("deal.unitSizesPublic", "on");
+    fd.set("deal.showRoi", "on");
+    const parsed = parseSaleDealSummary(fd);
+    expect(parsed).toMatchObject({
+      commencementDate: "2024-06-01",
+      commencementDatePublic: true,
+      unitSizesNote: "535 & 850 sq ft multiples",
+      unitSizesPublic: true,
+    });
+    expect(parsed?.showRoi).toBeUndefined();
   });
 });
 
@@ -174,21 +236,31 @@ describe("security primitives", () => {
     expect(can(editor, "listing:publish")).toBe(true);
   });
 
-  it("maps enquiry intents and includes all 8 stakeholder roles", () => {
+  it("maps enquiry intents and includes all 7 18-Dec stakeholder roles", () => {
     expect(AUDIENCES.map(([, label]) => label)).toEqual([
       "Buyer",
       "Seller",
-      "Owner wanting to lease out my property",
-      "Company looking for space",
-      "Property broker / channel partner",
-      "Property builder",
+      "Wanting to lease out property",
+      "Looking for space on lease",
+      "Channel partner",
       "Fit-out contractor",
       "Others",
     ]);
+    expect(intentToAudience("have-building")).toBe("lease_out");
+    expect(intentToAudience("want-to-buy")).toBe("investor");
     expect(intentToAudience("sell-asset")).toBe("owner");
     expect(intentToAudience("lease-out")).toBe("lease_out");
     expect(intentToAudience("broker")).toBe("broker");
     expect(intentToAudience("unknown")).toBeUndefined();
+    expect(
+      enquiryInput.safeParse({
+        name: "Rohan",
+        phone: "+91 98765 43210",
+        audience: "investor",
+        propertySlug: "iconic-corenthum-sector-62-noida",
+        consent: "on",
+      }).success,
+    ).toBe(true);
   });
 
   it("refuses publishing a relationship without permission_confirmed", () => {

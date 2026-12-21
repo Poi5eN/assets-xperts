@@ -1,9 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import { useMemo, useState } from "react";
 
 import { ArrowRightIcon } from "@/components/ui/icons";
+
+import { InsightCover } from "./insight-cover";
 
 export interface PublicInsightCard {
   id: string;
@@ -11,6 +12,7 @@ export interface PublicInsightCard {
   sourceName: string;
   authorName: string | null;
   originalUrl: string | null;
+  imageUrl?: string | null;
   headline: string;
   summary: string;
   body: string | null;
@@ -22,14 +24,6 @@ const FILTER_TABS = [
   { key: "all", label: "All briefs" },
   { key: "news", label: "Market news" },
   { key: "article", label: "Policy & analysis" },
-] as const;
-
-const INSIGHT_COVERS = [
-  "/images/commercial/campus-building.jpg",
-  "/images/commercial/lobby-glass.jpg",
-  "/images/commercial/office-interior-1.jpg",
-  "/images/commercial/hero-tower.jpg",
-  "/images/commercial/workspace-design.jpg",
 ] as const;
 
 function decodeSummary(text: string): string {
@@ -107,9 +101,8 @@ export function InsightsExplorer({ items }: { items: PublicInsightCard[] }) {
           <p className="text-muted text-sm">No briefs match your current filter.</p>
         </div>
       ) : (
-        <ul className="mt-7 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {filtered.map((item, idx) => {
-            const coverSrc = INSIGHT_COVERS[idx % INSIGHT_COVERS.length]!;
             const cleanSummary = decodeSummary(item.summary);
             const sourceLabel =
               item.contentType === "article" ? item.authorName || item.sourceName : item.sourceName;
@@ -117,43 +110,40 @@ export function InsightsExplorer({ items }: { items: PublicInsightCard[] }) {
             return (
               <li
                 key={item.id}
-                className="group border-line bg-paper hover:border-teal/60 flex flex-col justify-between rounded-xl border p-4 transition-colors duration-200"
+                className="group border-line bg-paper hover:border-teal/50 flex flex-col overflow-hidden rounded-2xl border shadow-[0_1px_2px_rgba(16,24,23,0.04)] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-[0_14px_34px_-18px_rgba(12,60,56,0.28)]"
               >
-                <div>
-                  <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="text-teal truncate font-semibold">{sourceLabel}</span>
-                    <span className="text-muted shrink-0 font-medium tabular-nums">
-                      {item.dateLabel} · {item.timeAgoLabel}
-                    </span>
-                  </div>
+                <InsightCover src={item.imageUrl} fallbackIndex={idx} sourceLabel={sourceLabel} />
 
-                  <div className="mt-3 flex items-start gap-3">
-                    <h3 className="display text-ink min-w-0 flex-1 line-clamp-2 text-base font-semibold leading-snug">
+                <div className="flex flex-1 flex-col justify-between p-5">
+                  <div>
+                    <div className="text-muted flex items-center justify-between gap-2 text-xs font-medium tabular-nums">
+                      <span>{item.dateLabel}</span>
+                      <span>{item.timeAgoLabel}</span>
+                    </div>
+
+                    <h3 className="display text-ink group-hover:text-teal mt-2.5 line-clamp-2 text-lg leading-snug font-semibold transition-colors">
                       {item.headline}
                     </h3>
-                    <div className="bg-sand border-line relative size-14 shrink-0 overflow-hidden rounded-lg border">
-                      <Image src={coverSrc} alt="" fill sizes="56px" className="object-cover" />
+
+                    <p className="text-muted mt-2 line-clamp-3 text-sm leading-relaxed">
+                      {cleanSummary}
+                    </p>
+                  </div>
+
+                  {item.originalUrl && (
+                    <div className="border-line/80 mt-5 border-t pt-3.5">
+                      <a
+                        href={item.originalUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-teal hover:text-teal-dark inline-flex items-center gap-1.5 text-sm font-semibold underline decoration-teal/40 underline-offset-4 transition-colors hover:decoration-teal"
+                      >
+                        <span>Read at {item.sourceName}</span>
+                        <ArrowRightIcon className="size-3.5 transition-transform duration-200 motion-safe:group-hover:translate-x-1" />
+                      </a>
                     </div>
-                  </div>
-
-                  <p className="text-muted mt-2.5 line-clamp-2 text-xs leading-relaxed sm:text-sm">
-                    {cleanSummary}
-                  </p>
+                  )}
                 </div>
-
-                {item.originalUrl && (
-                  <div className="border-line mt-3.5 border-t pt-2.5">
-                    <a
-                      href={item.originalUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-teal hover:text-teal-dark inline-flex items-center gap-1.5 text-xs font-semibold underline underline-offset-4 sm:text-sm"
-                    >
-                      <span>Read at {item.sourceName}</span>
-                      <ArrowRightIcon className="size-3.5 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5" />
-                    </a>
-                  </div>
-                )}
               </li>
             );
           })}

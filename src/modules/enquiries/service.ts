@@ -21,7 +21,24 @@ export async function createEnquiry(db: Database, input: EnquiryInput, ip: strin
       "rate_limited",
     );
   }
-  const { propertySlug, offeringId, name, phone, email, company, audience, message } = input;
+  const {
+    propertySlug,
+    offeringId,
+    name,
+    phone,
+    email,
+    company,
+    areaSqft,
+    location,
+    audience,
+    message,
+  } = input;
+  const specParts = [
+    location ? `Location: ${location}` : null,
+    areaSqft ? `Area: ${areaSqft} sq ft` : null,
+  ].filter(Boolean);
+  const fullMessage =
+    specParts.length > 0 ? [specParts.join(" · "), message].filter(Boolean).join("\n") : message;
 
   // Never trust ids from the page: link only to something that is public.
   const property = propertySlug
@@ -47,7 +64,7 @@ export async function createEnquiry(db: Database, input: EnquiryInput, ip: strin
         email,
         company,
         audience,
-        message,
+        message: fullMessage,
         propertyId: property?.id ?? null,
         offeringId: offering?.id ?? null,
         consentedAt: new Date(),

@@ -13,23 +13,23 @@ export interface LifecycleStep {
 const STAGE_META = [
   {
     number: "01",
-    tag: "Acquisition & Repositioning",
+    tag: "Building Upgrade",
     image: "/images/commercial/campus-building.jpg",
   },
   {
     number: "02",
-    tag: "Design & Build-to-Suit",
+    tag: "Design & Fit-out",
     image: "/images/commercial/workspace-design.jpg",
   },
   {
     number: "03",
-    tag: "Leasing & Asset Operations",
-    image: "/images/commercial/office-interior-1.jpg",
+    tag: "Corporate Leasing",
+    image: "/images/commercial/what-lease-handshake.jpg",
   },
   {
     number: "04",
-    tag: "Pre-Leased Exit & Yield",
-    image: "/images/commercial/lobby-glass.jpg",
+    tag: "Asset Monetization",
+    image: "/images/commercial/what-monetize-yield.jpg",
   },
 ] as const;
 
@@ -75,8 +75,8 @@ function StageCard({
           <p className="text-muted mt-2 text-sm leading-relaxed">{step.body}</p>
         </div>
 
-        <div className="border-line bg-stone relative hidden size-16 shrink-0 overflow-hidden rounded-lg border sm:block">
-          <Image src={meta.image} alt="" fill sizes="64px" className="object-cover" />
+        <div className="border-line bg-stone relative hidden aspect-[4/3] w-32 shrink-0 overflow-hidden rounded-lg border sm:block lg:w-36">
+          <Image src={meta.image} alt={meta.tag} fill sizes="128px" className="object-cover" />
         </div>
       </div>
     </button>

@@ -6,14 +6,14 @@ import { ArrowRightIcon } from "@/components/ui/icons";
 
 const WIDGET_PATHS: Record<"linkedin" | "instagram" | "facebook", string> = {
   linkedin: "linkedin-page-posts",
-  instagram: "instagram-feed",
+  instagram: "instagram-profile",
   facebook: "facebook-page-posts",
 };
 
 const PLATFORM_FOLLOW_URLS: Record<"linkedin" | "instagram" | "facebook", string> = {
-  linkedin: "https://www.linkedin.com/company/assetsxperts",
+  linkedin: "https://www.linkedin.com/company/assets-xperts/home/",
   instagram: "https://www.instagram.com/assetsxperts",
-  facebook: "https://www.facebook.com/assetsxperts",
+  facebook: "https://www.facebook.com/assetsxperts/",
 };
 
 export function SociableKitEmbed({
@@ -48,16 +48,16 @@ export function SociableKitEmbed({
 
   return (
     <div ref={containerRef} className="flex flex-col gap-4">
-      <div className="border-line bg-paper min-h-[540px] w-full overflow-hidden rounded-xl border">
+      <div className="border-line bg-paper min-h-[760px] w-full overflow-hidden rounded-xl border">
         {visible ? (
           <iframe
             src={src}
             title={`${label} feed`}
             loading="lazy"
-            className="h-[580px] w-full border-0"
+            className="h-[920px] w-full border-0"
           />
         ) : (
-          <div className="text-muted flex h-[540px] items-center justify-center text-sm">
+          <div className="text-muted flex h-[760px] items-center justify-center text-sm">
             Loading {label} feed…
           </div>
         )}

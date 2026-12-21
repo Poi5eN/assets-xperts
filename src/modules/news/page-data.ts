@@ -14,13 +14,35 @@ import {
   verifySubscriberToken,
 } from "./service";
 
+function toDate(value: Date | string | null | undefined): Date | null {
+  if (!value) return null;
+  const date = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
 export const publicInsights = async (limit = 30) => {
-  const [baseItems, liveItems] = await Promise.all([
+  const [rawBaseItems, rawLiveItems] = await Promise.all([
     isStaticDataMode()
       ? Promise.resolve(staticPublicInsights(limit))
       : listPublicInsights(getDb(), limit),
     fetchCachedRealtimeNews(),
   ]);
+
+  const baseItems = rawBaseItems.map((item) => ({
+    ...item,
+    imageUrl:
+      "imageUrl" in item && typeof item.imageUrl === "string" && item.imageUrl.trim()
+        ? item.imageUrl
+        : null,
+  }));
+
+  // Next.js unstable_cache JSON-serializes Date instances to ISO strings.
+  const liveItems = rawLiveItems.map((item) => ({
+    ...item,
+    imageUrl: item.imageUrl ?? null,
+    sourcePublishedAt: toDate(item.sourcePublishedAt) ?? new Date(0),
+    publishedAt: toDate(item.publishedAt),
+  }));
 
   if (liveItems.length === 0) return baseItems;
 
@@ -32,7 +54,11 @@ export const publicInsights = async (limit = 30) => {
     return true;
   });
 
-  merged.sort((a, b) => b.sourcePublishedAt.getTime() - a.sourcePublishedAt.getTime());
+  merged.sort((a, b) => {
+    const bTime = toDate(b.sourcePublishedAt)?.getTime() ?? 0;
+    const aTime = toDate(a.sourcePublishedAt)?.getTime() ?? 0;
+    return bTime - aTime;
+  });
   return merged.slice(0, limit);
 };
 export const adminInsightsData = (actor: Actor) => listSourcesAndItems(getDb(), actor);

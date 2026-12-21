@@ -7,7 +7,7 @@ import { navLinks } from "@/content/site";
 
 import { NavLink } from "./nav-link";
 
-export function MobileMenu() {
+export function MobileMenu({ transparent = false }: { transparent?: boolean }) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
@@ -32,7 +32,11 @@ export function MobileMenu() {
         aria-expanded={open}
         aria-controls="mobile-nav-drawer"
         aria-label={open ? "Close navigation menu" : "Open navigation menu"}
-        className="border-line bg-paper text-ink hover:bg-sand inline-flex size-11 items-center justify-center rounded-lg border transition-colors"
+        className={`inline-flex size-11 items-center justify-center rounded-lg border transition-colors ${
+          transparent
+            ? "border-white/25 bg-white/10 text-white hover:bg-white/20"
+            : "border-line bg-paper text-ink hover:bg-sand"
+        }`}
       >
         <svg
           width="20"

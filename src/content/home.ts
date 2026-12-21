@@ -3,11 +3,18 @@ export const homeCopy = {
     headlineLight: "Commercial assets,",
     headlineBold: "managed to perform.",
     support: "We own, manage, lease and sell commercial buildings across Delhi NCR.",
-    primaryCta: { label: "Have a building? Talk to us", href: "/contact?intent=have-building" },
-    secondaryCta: { label: "Want to buy? Talk to us", href: "/contact?intent=want-to-buy" },
+    bannerLine: "One accountable partner to monetize your real estate asset.",
+    primaryCta: {
+      label: "Have a commercial property? Talk to us",
+      href: "/contact?intent=have-building",
+    },
+    secondaryCta: {
+      label: "Want to buy or lease? Talk to us",
+      href: "/contact?intent=want-to-buy",
+    },
     quickLinks: [
       { label: "For lease", caption: "Commercial space", href: "/lease" },
-      { label: "For sale", caption: "Pre-leased & vacant", href: "/sale" },
+      { label: "For sale", caption: "Pre-leased assets", href: "/sale" },
     ],
   },
   audiences: [
@@ -92,6 +99,12 @@ export const homeCopy = {
     boldSuffix: "real estate",
     line: "Commercial property and policy news in brief, with links to the full story.",
     link: "All insights",
+  },
+  socialBand: {
+    title: "Assets Xperts",
+    boldSuffix: "social stream",
+    line: "Recent mandates, delivered interiors, and commercial updates across LinkedIn, Instagram, and Facebook.",
+    link: "View all social posts",
   },
   contactBand: {
     title: "Looking for commercial space or a partner to manage your building?",

@@ -12,13 +12,13 @@ import {
   properties,
   propertyMedia,
   propertyTypes,
+  type SaleDealSummary,
 } from "@/db/schema";
 import { mediaUrl } from "@/modules/media/url";
 import { formatAreaRange, formatPrice, todayIso } from "@/modules/shared/format";
 
 import {
   buildDeliveryStory,
-  calculateGrossYield,
   DELIVERY_OUTCOME_LABELS,
   type DeliveryOutcome,
   OPEN_STATUSES,
@@ -65,15 +65,17 @@ export type ListingCard = {
   summary: string | null;
   preLeased: boolean;
   publicTenantSummary: string | null;
+  tenantName?: string | null;
   delivery?: DeliverySnapshot;
 };
 
 const published = () =>
   and(eq(properties.publishStatus, "published"), eq(properties.isActive, true))!;
 
-/** An offering is public only while the property's right to be marketed is in date. */
+/** An offering is public only while the property's right to be marketed is in date. Sale requires pre-leased status. */
 function openOffering(db: Database, kind?: OfferingKind, minArea?: number): SQL {
   return and(
+    kind === "sale" ? eq(properties.preLeased, true) : undefined,
     or(isNull(properties.listingValidUntil), gte(properties.listingValidUntil, todayIso())),
     exists(
       db
@@ -122,6 +124,7 @@ const cardColumns = {
   cityName: parentLocation.name,
   preLeased: properties.preLeased,
   publicTenantSummary: properties.publicTenantSummary,
+  saleDealSummary: properties.saleDealSummary,
 };
 
 const place = (row: { locationName: string; cityName: string | null }) =>
@@ -218,6 +221,7 @@ type CardRow = {
   cityName: string | null;
   preLeased: boolean;
   publicTenantSummary: string | null;
+  saleDealSummary?: SaleDealSummary | null;
 };
 
 async function toCards(db: Database, section: Section, rows: CardRow[]): Promise<ListingCard[]> {
@@ -236,6 +240,8 @@ async function toCards(db: Database, section: Section, rows: CardRow[]): Promise
 
   return rows.map((row) => {
     const cover = covers.get(row.id) ?? null;
+    const deal = row.saleDealSummary;
+    const saleTenant = deal?.tenantNamePublic ? (deal.tenantName ?? null) : null;
     const base = {
       id: row.id,
       slug: row.slug,
@@ -246,6 +252,7 @@ async function toCards(db: Database, section: Section, rows: CardRow[]): Promise
       cover,
       preLeased: row.preLeased,
       publicTenantSummary: row.publicTenantSummary,
+      tenantName: saleTenant,
     };
     if (section === "delivered") {
       const latest = done.find((d) => d.propertyId === row.id)!;
@@ -337,7 +344,7 @@ export async function homeOverview(db: Database) {
       return {
         section,
         total: result.total,
-        items: result.items.slice(0, section === "delivered" ? 4 : 3),
+        items: result.items.slice(0, section === "delivered" ? 8 : 6),
       };
     }),
   );
@@ -418,7 +425,10 @@ export async function getPublicProperty(db: Database, slug: string) {
   const deal = row.saleDealSummary;
   const publicRent = deal?.monthlyRentPublic ? (deal.monthlyRent ?? null) : null;
   const publicPrice = deal?.askingPricePublic ? (deal.askingPrice ?? null) : null;
-  const grossYieldPercent = deal?.showRoi ? calculateGrossYield(publicRent, publicPrice) : null;
+  const attrs = row.attributes ?? {};
+  const attrStr = (key: string) => (typeof attrs[key] === "string" ? attrs[key] : null);
+  const attrNum = (key: string) => (typeof attrs[key] === "number" ? attrs[key] : null);
+  const publicOpen = open.filter((o) => o.kind !== "sale" || row.preLeased);
 
   return {
     id: row.id,
@@ -433,6 +443,13 @@ export async function getPublicProperty(db: Database, slug: string) {
     totalAreaSqft: row.totalAreaSqft,
     yearBuilt: row.yearBuilt,
     floors: row.floors,
+    floorLabel: attrStr("floor_label") ?? publicOpen[0]?.floorLabel ?? null,
+    builtUpSqft:
+      attrNum("built_up_sqft") ?? publicOpen[0]?.superAreaSqft ?? row.totalAreaSqft ?? null,
+    carpetAreaSqft: attrNum("carpet_sqft") ?? publicOpen[0]?.carpetAreaSqft ?? null,
+    totalLeasedAreaSqft:
+      attrNum("total_leased_area_sqft") ?? (deal?.areaPublic ? (deal.minAreaSqft ?? null) : null),
+    floorPlanUrl: attrStr("floor_plan_src"),
     connectivity: row.connectivity ?? [],
     nearbyTenants: row.nearbyTenants ?? [],
     features: row.features ?? [],
@@ -442,13 +459,15 @@ export async function getPublicProperty(db: Database, slug: string) {
           tenantBrief: deal.tenantBriefPublic ? (deal.tenantBrief ?? null) : null,
           minAreaSqft: deal.areaPublic ? (deal.minAreaSqft ?? null) : null,
           maxAreaSqft: deal.areaPublic ? (deal.maxAreaSqft ?? null) : null,
+          unitSizesNote: deal.unitSizesPublic ? (deal.unitSizesNote ?? null) : null,
           monthlyRent: publicRent,
+          monthlyRentNote: deal.monthlyRentPublic ? (deal.monthlyRentNote ?? null) : null,
           securityDeposit: deal.securityDepositPublic ? (deal.securityDeposit ?? null) : null,
           leaseTenureYears: deal.leaseTenurePublic ? (deal.leaseTenureYears ?? null) : null,
           lockInYears: deal.lockInPublic ? (deal.lockInYears ?? null) : null,
           escalation: deal.escalationPublic ? (deal.escalation ?? null) : null,
+          commencementDate: deal.commencementDatePublic ? (deal.commencementDate ?? null) : null,
           askingPrice: publicPrice,
-          grossYieldPercent,
         }
       : null,
     address: exact ? [row.addressLine, row.postalCode].filter(Boolean).join(" ") || null : null,
@@ -458,7 +477,7 @@ export async function getPublicProperty(db: Database, slug: string) {
         ? { latitude: row.latitude, longitude: row.longitude }
         : null,
     photos: photos.map(toPhoto),
-    offerings: open.map((o) => ({
+    offerings: publicOpen.map((o) => ({
       id: o.id,
       kind: o.kind,
       status: o.status,

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 
+import { CommonNinjaInstagramEmbed } from "@/components/social/commonninja-instagram-embed";
+import { FacebookPageEmbed } from "@/components/social/facebook-page-embed";
 import { SociableKitEmbed } from "@/components/social/sociablekit-embed";
 import { SocialFeedGrid } from "@/components/social/social-feed-grid";
 import { site } from "@/content/site";
@@ -25,13 +27,33 @@ export default async function SocialMediaPage({ searchParams }: PageProps<"/soci
     instagram: process.env.NEXT_PUBLIC_SOCIABLEKIT_INSTAGRAM_ID?.trim() || undefined,
     facebook: process.env.NEXT_PUBLIC_SOCIABLEKIT_FACEBOOK_ID?.trim() || undefined,
   };
-  const embedPlatform =
+  const commonNinjaInstagramId =
+    process.env.NEXT_PUBLIC_COMMONNINJA_INSTAGRAM_ID?.trim() || undefined;
+  const singleEmbedPlatform =
     activePlatform === "linkedin" || activePlatform === "instagram" || activePlatform === "facebook"
       ? activePlatform
-      : !activePlatform && widgetIds.linkedin
-        ? "linkedin"
-        : null;
-  const activeWidgetId = embedPlatform ? widgetIds[embedPlatform] : undefined;
+      : null;
+  const activeWidgetId = singleEmbedPlatform ? widgetIds[singleEmbedPlatform] : undefined;
+  const liveEmbedsAll = (["linkedin", "instagram", "facebook"] as const).filter((p) =>
+    Boolean(widgetIds[p]),
+  );
+  const gridPostsForAll = activePlatform
+    ? posts
+    : posts.filter(
+        (post) =>
+          post.platform !== "facebook" &&
+          !(post.platform === "instagram" && commonNinjaInstagramId) &&
+          !widgetIds[post.platform as "linkedin" | "instagram" | "facebook"],
+      );
+  const facebookHighlights = posts
+    .filter((post) => post.platform === "facebook")
+    .map((post) => ({
+      id: post.id,
+      caption: post.caption,
+      dateLabel: formatDate(new Date(post.publishedDate)),
+      postUrl: post.postUrl,
+      imageSrc: post.imageSrc,
+    }));
 
   return (
     <main id="main">
@@ -41,10 +63,6 @@ export default async function SocialMediaPage({ searchParams }: PageProps<"/soci
             <h1 className="display text-4xl sm:text-5xl">
               Social <span className="font-bold">media</span>
             </h1>
-            <p className="text-muted mt-2 max-w-xl text-base leading-relaxed">
-              Updates, workspace handovers, and commercial mandates across LinkedIn, Instagram, and
-              Facebook.
-            </p>
           </div>
 
           <nav aria-label="Filter by platform" className="flex flex-wrap items-center gap-2">
@@ -75,13 +93,68 @@ export default async function SocialMediaPage({ searchParams }: PageProps<"/soci
         </div>
       </section>
 
-      <section className="shell py-8 lg:py-10">
-        {embedPlatform && activeWidgetId ? (
+      <section className="shell space-y-10 py-8 lg:py-10">
+        {singleEmbedPlatform && activeWidgetId ? (
           <SociableKitEmbed
-            platform={embedPlatform}
+            platform={singleEmbedPlatform}
             widgetId={activeWidgetId}
-            label={SOCIAL_PLATFORM_LABELS[embedPlatform]}
+            label={SOCIAL_PLATFORM_LABELS[singleEmbedPlatform]}
           />
+        ) : singleEmbedPlatform === "instagram" && commonNinjaInstagramId ? (
+          <CommonNinjaInstagramEmbed widgetId={commonNinjaInstagramId} />
+        ) : singleEmbedPlatform === "facebook" ? (
+          <FacebookPageEmbed highlights={facebookHighlights} />
+        ) : !activePlatform && (liveEmbedsAll.length > 0 || Boolean(commonNinjaInstagramId)) ? (
+          <>
+            {liveEmbedsAll.map((platform) => (
+              <div key={platform} className="space-y-4">
+                <h2 className="display text-2xl">
+                  Latest on <span className="font-bold">{SOCIAL_PLATFORM_LABELS[platform]}</span>
+                </h2>
+                <SociableKitEmbed
+                  platform={platform}
+                  widgetId={widgetIds[platform]!}
+                  label={SOCIAL_PLATFORM_LABELS[platform]}
+                />
+              </div>
+            ))}
+            {!widgetIds.instagram && commonNinjaInstagramId ? (
+              <div className="space-y-4">
+                <h2 className="display text-2xl">
+                  Latest on <span className="font-bold">Instagram</span>
+                </h2>
+                <CommonNinjaInstagramEmbed widgetId={commonNinjaInstagramId} />
+              </div>
+            ) : null}
+            {!widgetIds.facebook ? (
+              <div className="space-y-4">
+                <h2 className="display text-2xl">
+                  Latest on <span className="font-bold">Facebook</span>
+                </h2>
+                <FacebookPageEmbed highlights={facebookHighlights} />
+              </div>
+            ) : null}
+            {gridPostsForAll.length > 0 ? (
+              <div className="space-y-4">
+                <h2 className="display text-2xl">
+                  Campaigns & <span className="font-bold">highlights</span>
+                </h2>
+                <SocialFeedGrid
+                  posts={gridPostsForAll.map((post) => ({
+                    id: post.id,
+                    platformLabel: SOCIAL_PLATFORM_LABELS[post.platform],
+                    caption: post.caption,
+                    postUrl: post.postUrl,
+                    publishedDate: post.publishedDate,
+                    dateLabel: formatDate(new Date(post.publishedDate)),
+                    imageSrc: post.imageSrc,
+                    propertySlug: post.propertySlug,
+                    propertyName: post.propertyName,
+                  }))}
+                />
+              </div>
+            ) : null}
+          </>
         ) : (
           <SocialFeedGrid
             posts={posts.map((post) => ({

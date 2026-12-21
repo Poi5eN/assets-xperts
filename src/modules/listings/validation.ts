@@ -163,7 +163,10 @@ export function parseSaleDealSummary(data: FormData): SaleDealSummary | null {
     minAreaSqft: num("deal.minAreaSqft"),
     maxAreaSqft: num("deal.maxAreaSqft"),
     areaPublic: bool("deal.areaPublic"),
+    unitSizesNote: str("deal.unitSizesNote"),
+    unitSizesPublic: bool("deal.unitSizesPublic"),
     monthlyRent: num("deal.monthlyRent"),
+    monthlyRentNote: str("deal.monthlyRentNote"),
     monthlyRentPublic: bool("deal.monthlyRentPublic"),
     securityDeposit: str("deal.securityDeposit"),
     securityDepositPublic: bool("deal.securityDepositPublic"),
@@ -173,9 +176,10 @@ export function parseSaleDealSummary(data: FormData): SaleDealSummary | null {
     lockInPublic: bool("deal.lockInPublic"),
     escalation: str("deal.escalation"),
     escalationPublic: bool("deal.escalationPublic"),
+    commencementDate: str("deal.commencementDate"),
+    commencementDatePublic: bool("deal.commencementDatePublic"),
     askingPrice: num("deal.askingPrice"),
     askingPricePublic: bool("deal.askingPricePublic"),
-    showRoi: bool("deal.showRoi"),
   };
 
   const hasValue = Object.entries(summary).some(([, v]) => v !== undefined && v !== false);

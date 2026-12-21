@@ -3,6 +3,8 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
+import { WhyUsShowcase } from "@/components/about/why-us-showcase";
+import { InsightCover } from "@/components/news/insight-cover";
 import { AvailableTabs } from "@/components/property/available-tabs";
 import { DeliveredStrip } from "@/components/property/delivered-strip";
 import { LifecycleChain } from "@/components/property/lifecycle-chain";
@@ -124,12 +126,6 @@ async function HomeRelationshipsSection({
   );
 }
 
-const INSIGHT_COVERS = [
-  "/images/commercial/campus-building.jpg",
-  "/images/commercial/lobby-glass.jpg",
-  "/images/commercial/office-interior-1.jpg",
-] as const;
-
 function decodeSummary(text: string): string {
   return text
     .replaceAll("&#8377;", "₹")
@@ -169,57 +165,56 @@ async function HomeInsightsSection({
           </Link>
         </div>
       ) : (
-        <ul className="mt-7 grid gap-5 md:grid-cols-3">
+        <ul className="mt-7 grid gap-6 md:grid-cols-3">
           {latestInsights.map((brief, idx) => {
-            const coverSrc = INSIGHT_COVERS[idx % INSIGHT_COVERS.length]!;
             const cleanSummary = decodeSummary(brief.summary);
 
             return (
               <li key={brief.id}>
                 <Reveal delayMs={idx * 60} className="h-full">
-                  <article className="group border-line bg-paper hover:border-teal/60 flex h-full flex-col justify-between rounded-xl border p-4 transition-colors duration-200">
-                    <div>
-                      <div className="flex items-center justify-between gap-2 text-xs">
-                        <span className="text-teal truncate font-semibold">{brief.sourceName}</span>
-                        <span className="text-muted shrink-0 font-medium tabular-nums">
-                          {formatTimeAgo(brief.sourcePublishedAt)}
-                        </span>
-                      </div>
+                  <article className="group border-line bg-paper hover:border-teal/50 flex h-full flex-col overflow-hidden rounded-2xl border shadow-[0_1px_2px_rgba(16,24,23,0.04)] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-[0_14px_34px_-18px_rgba(12,60,56,0.28)]">
+                    <InsightCover
+                      src={brief.imageUrl}
+                      fallbackIndex={idx}
+                      sourceLabel={brief.sourceName}
+                    />
 
-                      <div className="mt-3 flex items-start gap-3">
-                        <h3 className="display text-ink min-w-0 flex-1 line-clamp-2 text-base font-semibold leading-snug">
+                    <div className="flex flex-1 flex-col justify-between p-5">
+                      <div>
+                        <div className="text-muted text-xs font-medium tabular-nums">
+                          {formatTimeAgo(brief.sourcePublishedAt)}
+                        </div>
+
+                        <h3 className="display text-ink group-hover:text-teal mt-2 line-clamp-2 text-lg leading-snug font-semibold transition-colors">
                           {brief.headline}
                         </h3>
-                        <div className="bg-sand border-line relative size-14 shrink-0 overflow-hidden rounded-lg border">
-                          <Image src={coverSrc} alt="" fill sizes="56px" className="object-cover" />
-                        </div>
+
+                        <p className="text-muted mt-2 line-clamp-2 text-sm leading-relaxed">
+                          {cleanSummary}
+                        </p>
                       </div>
 
-                      <p className="text-muted mt-2.5 line-clamp-2 text-xs leading-relaxed sm:text-sm">
-                        {cleanSummary}
-                      </p>
-                    </div>
-
-                    <div className="border-line mt-3.5 border-t pt-2.5">
-                      {brief.originalUrl ? (
-                        <a
-                          href={brief.originalUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="text-teal hover:text-teal-dark inline-flex items-center gap-1.5 text-xs font-semibold underline underline-offset-4 sm:text-sm"
-                        >
-                          <span>Read at {brief.sourceName}</span>
-                          <ArrowRightIcon className="size-3.5 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5" />
-                        </a>
-                      ) : (
-                        <Link
-                          href="/insights"
-                          className="text-teal hover:text-teal-dark inline-flex items-center gap-1.5 text-xs font-semibold underline underline-offset-4 sm:text-sm"
-                        >
-                          <span>Read brief</span>
-                          <ArrowRightIcon className="size-3.5 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5" />
-                        </Link>
-                      )}
+                      <div className="border-line/80 mt-4 border-t pt-3">
+                        {brief.originalUrl ? (
+                          <a
+                            href={brief.originalUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-teal hover:text-teal-dark decoration-teal/40 hover:decoration-teal inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4 transition-colors"
+                          >
+                            <span>Read at {brief.sourceName}</span>
+                            <ArrowRightIcon className="size-3.5 transition-transform duration-200 motion-safe:group-hover:translate-x-1" />
+                          </a>
+                        ) : (
+                          <Link
+                            href="/insights"
+                            className="text-teal hover:text-teal-dark decoration-teal/40 hover:decoration-teal inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4 transition-colors"
+                          >
+                            <span>Read brief</span>
+                            <ArrowRightIcon className="size-3.5 transition-transform duration-200 motion-safe:group-hover:translate-x-1" />
+                          </Link>
+                        )}
+                      </div>
                     </div>
                   </article>
                 </Reveal>
@@ -246,8 +241,8 @@ export default async function HomePage() {
 
   return (
     <main id="main">
-      {/* 1. Full-viewport banner: Header (4.5rem) + full-width Hero cover 100dvh on every screen size */}
-      <section className="bg-ink relative flex min-h-[calc(100dvh-4.5rem)] flex-col overflow-hidden text-white">
+      {/* 1. Full-viewport banner: full 100dvh behind transparent scroll-transition navbar */}
+      <section className="bg-ink relative flex min-h-dvh flex-col overflow-hidden text-white">
         <Image
           src="/images/commercial/hero-tower.jpg"
           alt="Glass commercial office towers managed across Delhi NCR"
@@ -257,13 +252,17 @@ export default async function HomePage() {
           sizes="100vw"
           className="object-cover object-center"
         />
-        <div className="from-ink/90 via-ink/50 to-ink/20 absolute inset-0 bg-linear-to-t" />
-        <div className="from-ink/70 via-ink/20 absolute inset-0 bg-linear-to-r to-transparent" />
+        <div className="from-ink/70 via-transparent to-transparent absolute inset-0 bg-linear-to-b" />
+        <div className="from-ink/95 via-ink/55 to-ink/20 absolute inset-0 bg-linear-to-t" />
+        <div className="from-ink/75 via-ink/25 absolute inset-0 bg-linear-to-r to-transparent" />
 
-        <div className="shell rise relative flex flex-1 flex-col justify-end py-10 sm:py-14 lg:py-16">
+        <div className="shell rise relative flex flex-1 flex-col justify-end pt-24 pb-10 sm:pt-28 sm:pb-14 lg:pb-16">
           <div className="grid flex-1 items-end gap-8 lg:grid-cols-12">
             <div className="lg:col-span-8 lg:self-end">
-              <h1 className="display max-w-3xl text-4xl sm:text-5xl lg:text-6xl">
+              <p className="text-xs font-semibold tracking-[0.18em] text-emerald-300 uppercase">
+                Delhi NCR · Commercial Real Estate
+              </p>
+              <h1 className="display mt-2.5 max-w-3xl text-4xl sm:text-5xl lg:text-6xl">
                 {homeCopy.hero.headlineLight}{" "}
                 <span className="font-bold">{homeCopy.hero.headlineBold}</span>
               </h1>
@@ -284,25 +283,32 @@ export default async function HomePage() {
               </div>
             </div>
 
-            {/* Preserved for future re-enable:
-            <div className="lg:col-span-4 lg:flex lg:justify-end lg:self-center">
-              <nav
-                aria-label="Browse properties"
-                className="flex flex-wrap gap-2.5 lg:flex-col lg:items-end"
-              >
-                {homeCopy.hero.quickLinks.map((item) => (
+            <aside className="lg:col-span-4 lg:self-end">
+              <div className="border-t border-white/25 pt-5">
+                <p className="text-base leading-snug font-medium text-white sm:text-lg">
+                  {homeCopy.contactBand.title}
+                </p>
+                <div className="mt-3.5 flex flex-wrap items-center gap-4">
                   <Link
-                    key={item.href}
-                    href={item.href}
-                    className="group inline-flex min-w-36 items-center justify-between gap-2.5 rounded-full border border-white/30 bg-white/15 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur-md transition-[background-color,border-color] duration-200 hover:border-white/55 hover:bg-white/25"
+                    href="/contact"
+                    className="group inline-flex items-center gap-2 text-sm font-semibold text-emerald-300 transition-colors hover:text-emerald-200"
                   >
-                    <span>{item.label}</span>
-                    <ArrowRightIcon className="size-4 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5" />
+                    <span>{homeCopy.contactBand.primaryCta}</span>
+                    <ArrowRightIcon className="size-4 transition-transform duration-200 motion-safe:group-hover:translate-x-1" />
                   </Link>
-                ))}
-              </nav>
-            </div>
-            */}
+                  {waHref && (
+                    <a
+                      href={waHref}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-sm font-medium text-white/80 underline underline-offset-4 transition-colors hover:text-white"
+                    >
+                      {site.whatsappLabel}
+                    </a>
+                  )}
+                </div>
+              </div>
+            </aside>
           </div>
         </div>
       </section>
@@ -317,7 +323,7 @@ export default async function HomePage() {
         <HomeDeliveredSection overviewPromise={overviewPromise} />
       </Suspense>
 
-      {/* 4. What we do: clockwise 2x2 connected journey on subtle tinted backdrop */}
+      {/* 4. What we do: clockwise 2x2 connected journey */}
       <section
         className="bg-sand/75 border-line border-y py-12 lg:py-16"
         aria-labelledby="services-h"
@@ -333,41 +339,28 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 5. Our Clients & Relationships */}
+      {/* 5. Why Assets Xperts */}
+      <section
+        className="bg-sand border-line border-b py-12 lg:py-16"
+        aria-labelledby="about-why-h"
+      >
+        <WhyUsShowcase
+          title={aboutPageCopy.whyUs.title}
+          boldSuffix={aboutPageCopy.whyUs.boldSuffix}
+          subtitle={aboutPageCopy.whyUs.subtitle}
+          items={aboutPageCopy.whyUs.items}
+        />
+      </section>
+
+      {/* 6. Client Relationships */}
       <Suspense fallback={null}>
         <HomeRelationshipsSection relationshipsPromise={relationshipsPromise} />
       </Suspense>
 
-      {/* Who we work with & Our Clients & Relationships moved to /about — preserved here commented out
-      <section className="bg-paper border-line border-b py-10 lg:py-12" aria-labelledby="audiences-h">
-        ...
-      </section>
-      */}
-
-      {/* 5. Insights block: streamed independently */}
+      {/* 7. Insights: Today in real estate */}
       <Suspense fallback={<InsightsGridSkeleton count={3} />}>
         <HomeInsightsSection insightsPromise={insightsPromise} />
       </Suspense>
-
-      {/* 6. Contact band */}
-      <section className="shell py-12 lg:py-16">
-        <Reveal>
-          <div className="bg-sand border-line flex flex-col items-start justify-between gap-6 rounded-lg border p-8 sm:flex-row sm:items-center sm:p-10">
-            <h2 className="display max-w-xl text-2xl sm:text-3xl">{homeCopy.contactBand.title}</h2>
-            <div className="flex flex-wrap gap-3">
-              <Link href="/contact" className="btn btn-primary group">
-                <span>{homeCopy.contactBand.primaryCta}</span>
-                <ArrowRightIcon className="size-4 transition-transform duration-200 motion-safe:group-hover:translate-x-1" />
-              </Link>
-              {waHref && (
-                <a href={waHref} target="_blank" rel="noreferrer" className="btn btn-quiet">
-                  {site.whatsappLabel}
-                </a>
-              )}
-            </div>
-          </div>
-        </Reveal>
-      </section>
     </main>
   );
 }

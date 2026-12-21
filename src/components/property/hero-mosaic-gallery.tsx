@@ -70,12 +70,16 @@ export function HeroMosaicGallery({
     <>
       <div
         className={`grid gap-2.5 sm:gap-3 ${
-          visiblePhotos.length === 1 ? "grid-cols-1" : "grid-cols-2"
+          visiblePhotos.length === 1
+            ? "grid-cols-1"
+            : visiblePhotos.length === 3
+              ? "grid-cols-2 sm:grid-rows-2"
+              : "grid-cols-2"
         }`}
       >
         {visiblePhotos.map((photo, idx) => {
           const isLastWithMore = idx === 3 && extraCount > 0;
-          const spanFull = visiblePhotos.length === 3 && idx === 0 ? "col-span-2" : "";
+          const isThreeLead = visiblePhotos.length === 3 && idx === 0;
           return (
             <button
               key={photo.id}
@@ -87,8 +91,10 @@ export function HeroMosaicGallery({
                   : `View photo ${idx + 1} of ${propertyName}`
               }
               className={`bg-stone border-line group relative overflow-hidden rounded-xl border text-left focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                visiblePhotos.length === 1 ? "aspect-[16/10]" : "aspect-[16/10]"
-              } ${spanFull}`}
+                isThreeLead
+                  ? "col-span-2 aspect-[16/10] sm:col-span-1 sm:row-span-2 sm:aspect-auto sm:h-full"
+                  : "aspect-[16/10]"
+              }`}
             >
               <Image
                 src={photo.src}

@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 async function InsightsFeedBody() {
-  const items = await publicInsights(10);
+  const items = await publicInsights(12);
 
   if (items.length === 0) {
     return (
@@ -38,6 +38,7 @@ async function InsightsFeedBody() {
     sourceName: item.sourceName,
     authorName: item.authorName,
     originalUrl: item.originalUrl,
+    imageUrl: item.imageUrl,
     headline: item.headline,
     summary: item.summary,
     body: item.body,

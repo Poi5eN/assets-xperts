@@ -39,15 +39,15 @@ export function CompactLocationTrigger({
 
   return (
     <>
-      <div className="border-line bg-paper mt-2.5 overflow-hidden rounded-xl border">
-        <div className="bg-paper flex items-center justify-between gap-2 px-3.5 py-1.5">
-          <div className="flex min-w-0 items-center gap-2">
+      <div className="border-line bg-paper mt-2.5 w-full min-w-0 overflow-hidden rounded-xl border">
+        <div className="bg-paper flex min-w-0 items-center justify-between gap-2 px-3 py-1.5">
+          <div className="flex min-w-0 flex-1 items-center gap-1.5">
             <MapPinIcon className="text-teal size-4 shrink-0" />
             <span className="text-ink truncate text-xs font-semibold sm:text-sm">
               {addressLabel}
             </span>
           </div>
-          <div className="flex shrink-0 items-center gap-3">
+          <div className="flex shrink-0 items-center gap-2">
             <a
               href={mapsHref}
               target="_blank"
@@ -66,7 +66,7 @@ export function CompactLocationTrigger({
           </div>
         </div>
 
-        <div className="border-line bg-sand h-32 w-full overflow-hidden border-t sm:h-36">
+        <div className="border-line bg-sand h-24 w-full overflow-hidden border-t sm:h-28">
           <iframe
             title={`Location map for ${addressLabel}`}
             src={inlineEmbedSrc}

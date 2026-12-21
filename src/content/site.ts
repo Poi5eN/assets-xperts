@@ -2,11 +2,11 @@ import type { Section } from "@/modules/listings/domain";
 
 export const site = {
   name: "Assets Xperts",
-  tagline: "We manage commercial assets.",
+  tagline: "We own, manage, lease and sell commercial buildings across Delhi NCR.",
   logoSrc: "/brand/assets-xperts-logo.svg",
   region: "Delhi NCR",
-  description: "Commercial asset management, leasing and sale of pre-leased assets in Delhi NCR.",
-  footerLine: "We manage commercial assets.",
+  description: "We own, manage, lease and sell commercial buildings across Delhi NCR.",
+  footerLine: "We own, manage, lease and sell commercial buildings across Delhi NCR.",
   whatsappLabel: "Chat on WhatsApp",
   whatsappGeneralMessage:
     "Hi Assets Xperts, I found you on your website and would like to talk about commercial space.",
@@ -25,7 +25,6 @@ export const navLinks = [
   { href: "/sale", label: "For sale" },
   { href: "/insights", label: "Insights" },
   { href: "/social", label: "Social media" },
-  { href: "/contact", label: "Contact" },
 ] as const;
 
 export const footerColumns = {
@@ -65,10 +64,10 @@ export const sections: Record<
   sale: {
     href: "/sale",
     label: "For sale",
-    title: "Assets for sale",
+    title: "Pre-leased assets for sale",
     intro:
-      "Pre-leased and vacant commercial properties, offered directly or on the owner's authority.",
-    empty: "No commercial assets are on sale right now.",
+      "Pre-leased commercial properties across Delhi NCR, offered directly or on the owner's authority.",
+    empty: "No pre-leased commercial assets are on sale right now.",
   },
 };
 

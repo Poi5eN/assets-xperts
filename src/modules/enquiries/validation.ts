@@ -5,13 +5,14 @@ import { checkbox, optionalText, requiredText } from "@/modules/shared/form";
 export const AUDIENCES = [
   ["investor", "Buyer"],
   ["owner", "Seller"],
-  ["lease_out", "Owner wanting to lease out my property"],
-  ["occupier", "Company looking for space"],
-  ["broker", "Property broker / channel partner"],
-  ["builder", "Property builder"],
+  ["lease_out", "Wanting to lease out property"],
+  ["occupier", "Looking for space on lease"],
+  ["broker", "Channel partner"],
   ["contractor", "Fit-out contractor"],
   ["other", "Others"],
 ] as const;
+
+export const ENQUIRY_LOCATIONS = ["Delhi", "Gurugram", "Noida"] as const;
 
 export type AudienceCode = (typeof AUDIENCES)[number][0];
 
@@ -20,16 +21,17 @@ export function intentToAudience(intent?: string | null): AudienceCode | undefin
     case "sell-asset":
     case "seller":
       return "owner";
+    case "have-building":
     case "lease-out":
     case "list-building":
       return "lease_out";
+    case "want-to-buy":
     case "buy":
     case "investor":
       return "investor";
     case "broker":
+    case "channel-partner":
       return "broker";
-    case "builder":
-      return "builder";
     case "contractor":
     case "interiors":
       return "contractor";
@@ -53,6 +55,13 @@ export const enquiryInput = z
       z.email("Enter a valid email address.").max(200).nullable(),
     ),
     company: optionalText(120),
+    areaSqft: optionalText(30).optional(),
+    location: z
+      .preprocess(
+        (v) => (typeof v === "string" && v.trim() ? v.trim() : null),
+        z.enum(ENQUIRY_LOCATIONS).nullable(),
+      )
+      .optional(),
     audience: z.enum(
       AUDIENCES.map(([value]) => value),
       { error: "Tell us who you are." },
@@ -60,7 +69,10 @@ export const enquiryInput = z
     message: optionalText(1500),
     consent: checkbox.refine(Boolean, "We need your permission to contact you."),
     propertySlug: optionalText(90),
-    offeringId: z.preprocess((v) => (v ? v : null), z.uuid().nullable()),
+    offeringId: z.preprocess(
+      (v) => (typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v) ? v : null),
+      z.uuid().nullable(),
+    ),
   })
   .refine((v) => v.phone || v.email, {
     path: ["phone"],

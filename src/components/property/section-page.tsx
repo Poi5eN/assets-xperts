@@ -8,6 +8,7 @@ import { sections } from "@/content/site";
 import { type Section } from "@/modules/listings/domain";
 import { listingsForSection } from "@/modules/listings/page-data";
 
+import { DeliveredSnapshotCard } from "./delivered-snapshot-card";
 import { ListingCard } from "./listing-card";
 
 type Search = Record<string, string | string[] | undefined>;
@@ -154,7 +155,11 @@ async function SectionListingsBody({ section, search }: { section: Section; sear
           <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {results.items.map((card, index) => (
               <li key={card.id}>
-                <ListingCard card={card} section={section} priority={index < 3} />
+                {section === "delivered" ? (
+                  <DeliveredSnapshotCard card={card} priority={index < 3} />
+                ) : (
+                  <ListingCard card={card} section={section} priority={index < 3} />
+                )}
               </li>
             ))}
           </ul>

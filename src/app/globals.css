@@ -60,7 +60,7 @@
 }
 
 @utility shell {
-  @apply mx-auto w-full max-w-[75rem] px-5 sm:px-8;
+  @apply mx-auto w-full max-w-[88rem] px-4 sm:px-6 lg:px-8;
 }
 
 @utility btn {
@@ -161,12 +161,30 @@ select.field::picker-icon {
   }
 }
 
+@keyframes drawBranch {
+  from {
+    stroke-dashoffset: 48;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-branch {
+  stroke-dasharray: 6 4;
+  animation: drawBranch 1.2s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
   .marquee-track {
     animation: none;
+  }
+  .animate-branch {
+    animation: none;
+    stroke-dasharray: none;
   }
   [data-reveal] {
     opacity: 1 !important;

@@ -94,7 +94,10 @@ export type SaleDealSummary = {
   minAreaSqft?: number;
   maxAreaSqft?: number;
   areaPublic?: boolean;
+  unitSizesNote?: string;
+  unitSizesPublic?: boolean;
   monthlyRent?: number;
+  monthlyRentNote?: string;
   monthlyRentPublic?: boolean;
   securityDeposit?: string;
   securityDepositPublic?: boolean;
@@ -104,8 +107,11 @@ export type SaleDealSummary = {
   lockInPublic?: boolean;
   escalation?: string;
   escalationPublic?: boolean;
+  commencementDate?: string;
+  commencementDatePublic?: boolean;
   askingPrice?: number;
   askingPricePublic?: boolean;
+  /** @deprecated ROI is never exposed on public pages per Dec 18 stakeholder rule. */
   showRoi?: boolean;
 };
 

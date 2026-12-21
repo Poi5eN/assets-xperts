@@ -97,6 +97,21 @@ export function calculateGrossYield(
   return Number((((monthlyRent * 12) / askingPrice) * 100).toFixed(2));
 }
 
+export const DELIVERY_CARD_TAGLINE = "Built to suit and leased";
+
+export function shouldExposeInSection(input: {
+  section: Section;
+  isActive: boolean;
+  preLeased: boolean;
+  hasOpenOffering: boolean;
+  hasPublicDelivery: boolean;
+}): boolean {
+  if (!input.isActive) return false;
+  if (input.section === "delivered") return input.hasPublicDelivery;
+  if (input.section === "sale" && !input.preLeased) return false;
+  return input.hasOpenOffering;
+}
+
 export function buildDeliveryStory(
   outcomes: readonly DeliveryOutcome[],
   clientName?: string | null,

@@ -6,7 +6,7 @@ import { footerColumns, site, whatsappUrl } from "@/content/site";
 
 export function SiteFooter() {
   const phone = process.env.CONTACT_PHONE?.trim() || undefined;
-  const email = process.env.CONTACT_EMAIL?.trim() || undefined;
+  const email = process.env.CONTACT_EMAIL?.trim() || "info@assetsxperts.in";
   const waHref = whatsappUrl(phone, site.whatsappGeneralMessage);
 
   return (

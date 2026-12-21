@@ -1,18 +1,38 @@
 export const aboutPageCopy = {
   intro: {
-    title: "We manage",
-    titleBold: "commercial assets.",
-    lead: "At Assets Xperts, we acquire, manage, upgrade and design commercial assets, and lease and sell them to create value.\nWith our vast broker network and corporate relationships we turn non productive assets to return yielding one.",
-    workWithLine:
-      "We work with investors, sellers, buyers, co-producers, brokers/partners and interior contractors to ensure a smooth experience.",
-    turnEyebrow: "We turn",
-    turnStatements: [
-      "Dead assets to life",
-      "Non-yielding assets to return yielding assets",
-      "Vacant assets to leased assets",
-    ],
+    title: "We own, manage,",
+    titleBold: "lease and sell.",
+    lead: "We own, manage, lease and sell commercial buildings across Delhi NCR.\nFrom upgrading dormant assets and delivering tailored interiors to corporate leasing and pre-leased monetization, we manage the full lifecycle under one accountable desk.",
     punchline:
-      "We turn dead assets to life: non-yielding, empty property into productive, return-yielding assets.",
+      "We transform dead assets to live assets, non-yielding assets to return-yielding assets, and vacant assets to leased assets.",
+    transform: {
+      // eyebrow: "Asset transformation",
+      title: "transform",
+      // subtitle: "How dormant commercial floors become active, income-producing properties.",
+      items: [
+        {
+          before: "Dead assets",
+          beforeNote: "Idle commercial buildings stalled without occupier traction",
+          after: "Live assets",
+          afterNote: "Upgraded lobbies, building systems, and corporate readiness",
+          stageTag: "Upgrade",
+        },
+        {
+          before: "Non-yielding assets",
+          beforeNote: "Carrying holding costs with zero recurring rental cash flow",
+          after: "Return-yielding assets",
+          afterNote: "Institutional corporate leases generating steady monthly yield",
+          stageTag: "Monetize",
+        },
+        {
+          before: "Vacant assets",
+          beforeNote: "Unfinished bare shells sitting unleased across quarters",
+          after: "Leased assets",
+          afterNote: "Design-and-build fit-outs delivered to verified occupiers",
+          stageTag: "Lease",
+        },
+      ],
+    },
   },
   whatWeDo: {
     title: "What",
@@ -32,7 +52,7 @@ export const aboutPageCopy = {
       },
       {
         title: "Asset monetization.",
-        body: "From leasing the asset to selling it as pre-leased we ensure to monetize the asset at its best value",
+        body: "From leasing the asset to selling it as pre-leased we ensure to monetize the asset at its best value.",
       },
     ],
   },

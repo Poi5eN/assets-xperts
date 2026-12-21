@@ -14,10 +14,7 @@ export function ListingCard({
   section?: Section;
   priority?: boolean;
 }) {
-  const previewText =
-    section === "sale"
-      ? (card.publicTenantSummary ?? card.summary)
-      : (card.summary ?? card.publicTenantSummary);
+  const isSale = section === "sale";
 
   return (
     <article className="group border-line bg-paper hover:border-ink/40 relative flex h-full flex-col overflow-hidden rounded-lg border transition-[border-color,background-color] duration-200">
@@ -25,43 +22,43 @@ export function ListingCard({
         {card.cover && (
           <Image
             src={card.cover.src}
-            alt={card.cover.alt}
+            alt={card.cover.alt || `${card.name}, ${card.place}`}
             fill
             loading={priority ? "eager" : "lazy"}
             sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
             className="object-cover"
           />
         )}
-        {card.typeName && (
-          <span className="bg-ink/90 absolute top-3 left-3 rounded-md px-2.5 py-1 text-xs font-semibold text-white">
-            {card.typeName}
-          </span>
-        )}
       </div>
 
       <div className="flex flex-1 flex-col justify-between gap-3 p-5">
         <div>
           <p className="text-muted truncate text-xs font-medium">{card.place}</p>
-          <h3 className="mt-1.5 line-clamp-1 text-lg font-semibold leading-snug">
+          <h3 className="mt-1.5 line-clamp-2 text-base font-semibold leading-snug sm:text-lg">
             <Link
-              href={`/properties/${card.slug}`}
+              href={
+                section ? `/properties/${card.slug}?from=${section}` : `/properties/${card.slug}`
+              }
               className="group-hover:text-teal transition-colors after:absolute after:inset-0"
             >
               {card.name}
             </Link>
           </h3>
-          <p className="text-muted mt-1.5 line-clamp-2 min-h-[2.5rem] text-sm leading-5">
-            {previewText || "Direct commercial asset managed by Assets Xperts."}
-          </p>
+          {isSale && card.tenantName ? (
+            <p className="text-teal mt-1.5 truncate text-sm font-medium">
+              Leased to {card.tenantName}
+            </p>
+          ) : card.summary ? (
+            <p className="text-muted mt-1.5 line-clamp-2 min-h-[2.5rem] text-sm leading-5">
+              {card.summary}
+            </p>
+          ) : null}
         </div>
 
         <div className="border-line flex items-center justify-between gap-3 border-t pt-3.5">
-          <div className="min-w-0">
-            <p className="text-ink truncate text-sm font-semibold tabular-nums">{card.areaLabel}</p>
-            <p className="text-muted truncate text-xs tabular-nums">{card.detail}</p>
-          </div>
+          <p className="text-ink truncate text-sm font-semibold tabular-nums">{card.areaLabel}</p>
           <span className="text-teal pointer-events-none inline-flex shrink-0 items-center gap-1 text-sm font-semibold">
-            <span>View</span>
+            <span>View details</span>
             <ArrowRightIcon className="size-3.5 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5" />
           </span>
         </div>

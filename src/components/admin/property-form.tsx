@@ -295,6 +295,27 @@ export function PropertyForm({
             defaultChecked={property?.saleDealSummary?.escalationPublic}
           />
           <TextField
+            label="Unit sizes note (e.g. 535 & 850 sq ft multiples)"
+            name="deal.unitSizesNote"
+            defaultValue={property?.saleDealSummary?.unitSizesNote}
+          />
+          <CheckField
+            label="Show unit sizes publicly"
+            name="deal.unitSizesPublic"
+            defaultChecked={property?.saleDealSummary?.unitSizesPublic}
+          />
+          <TextField
+            label="Commencement date"
+            name="deal.commencementDate"
+            type="date"
+            defaultValue={property?.saleDealSummary?.commencementDate}
+          />
+          <CheckField
+            label="Show commencement date publicly"
+            name="deal.commencementDatePublic"
+            defaultChecked={property?.saleDealSummary?.commencementDatePublic}
+          />
+          <TextField
             label="Asking price (₹)"
             name="deal.askingPrice"
             type="number"
@@ -304,12 +325,6 @@ export function PropertyForm({
             label="Show asking price publicly"
             name="deal.askingPricePublic"
             defaultChecked={property?.saleDealSummary?.askingPricePublic}
-          />
-          <CheckField
-            label="Show calculated gross yield (ROI) publicly (off by default)"
-            name="deal.showRoi"
-            defaultChecked={property?.saleDealSummary?.showRoi}
-            className="col-span-full"
           />
         </div>
       </details>
